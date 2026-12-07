@@ -1,6 +1,6 @@
 # Apache PDFBox 复跑
 
-两份真实输出由同一个 Java 源码使用 Apache PDFBox 3.0.4 保存。ZIP 已带样本，复跑检查器只需 Node。重新生成时准备 JDK 和四个 Maven Central JAR，版本和实际 SHA-256 见 [样本清单](../fixtures/pdfbox.json)。
+两份真实输出由同一个 Java 源码使用 Apache PDFBox 3.0.4 保存，当前版本使用上游 Liberation Sans 2.1.5。ZIP 已带样本，复跑检查器只需 Node。重新生成时准备 JDK 和四个 Maven Central JAR，版本、字体和实际 SHA-256 见 [样本清单](../fixtures/pdfbox.json)。
 
 ```powershell
 java --class-path ".work/pdfbox/*" verification/pdfbox/Fixture.java .work/pdfbox verification/assets/LiberationSans-Regular.ttf

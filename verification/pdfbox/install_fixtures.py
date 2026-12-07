@@ -1,13 +1,13 @@
 """Copy the real exports and derive explicitly labelled structure controls."""
 
 import hashlib
+import argparse
 import json
 from pathlib import Path
 import re
-import sys
 
 
-def install(source):
+def install(source, font):
     fixtures = Path(__file__).resolve().parents[1] / "fixtures"
     inputs = {
         name: (source / name).read_bytes()
@@ -28,6 +28,7 @@ def install(source):
         (fixtures / name).write_bytes(data)
     record = {
         "generator": "Apache PDFBox 3.0.4",
+        "fontSha256": hashlib.sha256(font.read_bytes()).hexdigest(),
         "jarSha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(source.glob("*.jar"))},
         "realExports": ["pdfbox-classic.pdf", "pdfbox-compressed.pdf"],
         "controlledVariants": [name for name in inputs if name not in ("pdfbox-classic.pdf", "pdfbox-compressed.pdf")],
@@ -37,4 +38,8 @@ def install(source):
 
 
 if __name__ == "__main__":
-    install(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("--font", type=Path, default=Path(__file__).resolve().parents[1] / "assets/LiberationSans-Regular.ttf")
+    args = parser.parse_args()
+    install(args.source, args.font)

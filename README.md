@@ -125,6 +125,8 @@ node .\verification\smoke.cjs
 
 重新生成样本并验证图像和文本时才需要 npm 与 Python。可用 [requirements.txt](verification/requirements.txt) 在测试环境安装固定版本。
 
+当前 PDFKit、PDFBox、QPDF 及衍生样本已使用上游 Liberation Sans 2.1.5 重新生成。随附 TTF 与 OFL-1.1 许可取自同一官方发行包，50 份相关 PDF 与独立的 4 份报价单对照均列入字体及样本哈希锁。早期 1.07.4 字体适用的 GPLv2 和字体例外原文、对应源码与历史文件指纹已经补齐。[字体和样本锁](verification/assets/license-lock.json) · [历史许可更正](verification/assets/legacy-liberation/README.md)
+
 ```powershell
 npm ci --prefix .\verification\pdfkit --ignore-scripts
 node .\verification\pdfkit\generate.cjs

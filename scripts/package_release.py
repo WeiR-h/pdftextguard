@@ -121,6 +121,8 @@ def main(root=ROOT):
         "verification/acceptance-results.json",
         "verification/pdfkit/package-lock.json", "verification/pdfkit/generate.cjs",
         "verification/assets/LiberationSans-Regular.ttf", "verification/assets/LICENSE_LIBERATION",
+        "verification/assets/AUTHORS_LIBERATION",
+        "verification/assets/license-lock.json",
         "verification/assets/legacy-liberation/README.md",
         "verification/assets/legacy-liberation/COPYING",
         "verification/assets/legacy-liberation/License.txt",

@@ -1,5 +1,6 @@
 # Keep the original third-party license bytes (including upstream whitespace).
 verification/assets/LICENSE_LIBERATION -text whitespace=-blank-at-eol,-blank-at-eof
+verification/assets/AUTHORS_LIBERATION -text whitespace=-blank-at-eol,-blank-at-eof
 verification/assets/legacy-liberation/COPYING -text whitespace=-blank-at-eol,-blank-at-eof
 verification/assets/legacy-liberation/License.txt -text whitespace=-blank-at-eol,-blank-at-eof
 verification/assets/legacy-liberation/LICENSE_LIBERATION -text whitespace=-blank-at-eol,-blank-at-eof

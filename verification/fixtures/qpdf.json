@@ -9,8 +9,8 @@
     "qpdf-wrong-unicode.pdf": "wrong-unicode.pdf"
   },
   "sourceSha256": {
-    "pdfkit-0.18.0-300.pdf": "ff6e2e3bde5109cd2fc9a8e33f14a3046ef66ccad3255d9cb9ecbc4f1c0da013",
-    "wrong-unicode.pdf": "202d312f973f79ba52baeccc3508131e71351e7fdec2f3ca8978a0bef70e05c6"
+    "pdfkit-0.18.0-300.pdf": "00f3ada336cad5099eef15f98acef6192077b792f820a39a9914891b352a88a3",
+    "wrong-unicode.pdf": "2b1df5a4397541987027e31a6f2f36b146a5b49a6aba46f5addaf833bdea0a9c"
   },
   "controlledVariants": [
     "qpdf-xref-columns-control.pdf",
@@ -18,10 +18,10 @@
     "qpdf-xref-row-control.pdf"
   ],
   "fixtureSha256": {
-    "qpdf-normal.pdf": "40300e7a7b1ba4da384f696e67ac180f26c32a99a8874ffb8a4131f5a75a1420",
-    "qpdf-wrong-unicode.pdf": "d85d3cce5b70c7ac59310e1f51eb049ddeac533e5f8c2284251fe007167f14d8",
-    "qpdf-xref-columns-control.pdf": "eba9aff2377e4313ee4b2edc22638b53ccef82f25ebfbcbe901798ff4f0bf148",
-    "qpdf-xref-length-control.pdf": "2639dc5af297f6e23e61d6c46dac3dea17e9c2c68c0244672f868a1dafbba9c2",
-    "qpdf-xref-row-control.pdf": "bc287e550bd3dde385ef9fdfbe732d8b5a197ccd023295b072696e1739cba85e"
+    "qpdf-normal.pdf": "923cecebcc428d7e8e18a1a49320ae996420f44e5d728b90d0b61bccb8624791",
+    "qpdf-wrong-unicode.pdf": "0e5ce81b24ab78ed6d96db88b030518049c16ba7a9ff3321771169ea7265f2ca",
+    "qpdf-xref-columns-control.pdf": "9110c857fa754a66dd32c3c6ed452cda95f2535ef83d618c1e9911344e27298b",
+    "qpdf-xref-length-control.pdf": "33c9f3c73d4bc3560ccc0c03c78659e5a0045baeb25fb79d6c62be856ae2f44c",
+    "qpdf-xref-row-control.pdf": "76909b016cbdab9eea24d806d2501c7d5c2b338edc6e9b29707c77271f099c0f"
   }
 }

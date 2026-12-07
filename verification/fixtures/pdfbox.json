@@ -1,5 +1,6 @@
 {
   "generator": "Apache PDFBox 3.0.4",
+  "fontSha256": "76d04c18ea243f426b7de1f3ad208e927008f961dc5945e5aad352d0dfde8ee8",
   "jarSha256": {
     "commons-logging-1.3.4.jar": "bc2dfe32f1ef06509e6a065144c1adf7b420eabf11a87f30bd127f8faa332016",
     "fontbox-3.0.4.jar": "2deec6232f5d6d3b31276592d31680ae9722af57d24cb0f76da70e2ba0e99e12",
@@ -17,11 +18,11 @@
     "pdfbox-size-control.pdf"
   ],
   "fixtureSha256": {
-    "pdfbox-classic.pdf": "659f4cbf79c5c4f6700b64fa3f14e256f530f8961aeaea09ff27da6a1f18d392",
-    "pdfbox-compressed.pdf": "a4b641da7b3b0a38590c2a1b788f90d6a254ed3a911b3527791dc0e2e4ea56a0",
-    "pdfbox-wrong-unicode.pdf": "aa7c248ff54d2faa6b97a9eee9210277f1958dc39b18e7c77e81ad90e83acc36",
-    "pdfbox-incremental-control.pdf": "a5884558f7c7e9a323d66c2c2b3a3ad1ee6b367e06a1779935e06266c2c2f29f",
-    "pdfbox-hybrid-control.pdf": "243b65bb6911ff18b30df817d930512bf15667429d8a63ecfc457984f008afc6",
-    "pdfbox-size-control.pdf": "6b601687e7696c3a2975eb73883e38ccb31bdf667b366af9fd88fcd9c8ec2ba5"
+    "pdfbox-classic.pdf": "127fb57505d517bd3b46b7335c09045a122c0bb820f8765ffbe04ca5e81b5cac",
+    "pdfbox-compressed.pdf": "02a8cdcd87e7507a9f443467785799fed682ddd8b40ac479272ec9048c32e3f5",
+    "pdfbox-wrong-unicode.pdf": "b53121436e20d2770a72ce1bf9aa90e866bbe7d445792aaae220418e7fdaf12c",
+    "pdfbox-incremental-control.pdf": "b5de44ff2a7d02486be8fee73c1dfa1806a1b7c1ac4e103e8b4ca0b6756db104",
+    "pdfbox-hybrid-control.pdf": "2e6596eb2c800ba6621073475028e57d4b4cb12fca1b4e1b5d4852e52f6ffa95",
+    "pdfbox-size-control.pdf": "d1eb2d367844d97e4efc3bcc56e6e949f82ca21111e96ca3fe834214da3813b0"
   }
 }

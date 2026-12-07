@@ -4,12 +4,12 @@
     "0.18.0"
   ],
   "node": "v24.13.0",
-  "fontSha256": "f8ace1f892b2bd9dc1792ba7f097fa7588f84fed48321480e04de5390828221f",
-  "sourceSha256": "23bb001d5aac5e66183eb0893ca43ddeb8f001da9c3946569e64735304da3786",
+  "fontSha256": "76d04c18ea243f426b7de1f3ad208e927008f961dc5945e5aad352d0dfde8ee8",
+  "sourceSha256": "be6b14fce02b747cf488bce51734650cda290195505ab6fb8f2a8bfe064b41c1",
   "cases": [
     {
       "file": "pdfkit-0.17.2-300.pdf",
-      "sha256": "528e4b71be1571eb3ad9c9f191f70414fc1087103ac1562fe0a0dc0df6d8de78",
+      "sha256": "ac1c37fd307fd02b748755fac7dd0405eefd522532cd8be030e2a36c268e9026",
       "expectedGlyphs": 300,
       "firstSourceGid": 4,
       "firstSubsetGid": 1,
@@ -17,7 +17,7 @@
     },
     {
       "file": "pdfkit-0.18.0-300.pdf",
-      "sha256": "ff6e2e3bde5109cd2fc9a8e33f14a3046ef66ccad3255d9cb9ecbc4f1c0da013",
+      "sha256": "00f3ada336cad5099eef15f98acef6192077b792f820a39a9914891b352a88a3",
       "expectedGlyphs": 300,
       "firstSourceGid": 4,
       "firstSubsetGid": 1,
@@ -25,7 +25,7 @@
     },
     {
       "file": "pdfkit-0.17.2-200.pdf",
-      "sha256": "328fd4697d8ec929155cf436e492e58a77078d610f8d85d49f4f55155a712390",
+      "sha256": "2f66d8f943c5aa1bbbac29c973b9b47e266bf5b821f398f9d3e8e2f0cffa50ce",
       "expectedGlyphs": 200,
       "firstSourceGid": 4,
       "firstSubsetGid": 1,
@@ -33,7 +33,7 @@
     },
     {
       "file": "pdfkit-0.18.0-200.pdf",
-      "sha256": "3a49a8392caf970d4452e82a8932848566386672b5f63c4a1d239a444d581bc5",
+      "sha256": "b6a8bf87fa9a5376d08e47893c7d90701a0d93a3eeba36960705d102bbafa825",
       "expectedGlyphs": 200,
       "firstSourceGid": 4,
       "firstSubsetGid": 1,
@@ -41,7 +41,7 @@
     },
     {
       "file": "pdfkit-0.17.2-repeated-a.pdf",
-      "sha256": "6ee2ebe30264aaa6990134c5b50fe5c82a1b076dc5f493f44e65362fca951152",
+      "sha256": "3069cc0e872fdcf68adb2aac85eb496a875c5eafe769b41d497dcb8516f0107a",
       "expectedGlyphs": 1,
       "firstSourceGid": 36,
       "firstSubsetGid": 1,
@@ -49,7 +49,7 @@
     },
     {
       "file": "subset-reordered.pdf",
-      "sha256": "bd4e22e22d79e4165c6995dbd1597b1cccd728ab8d45957ca7a526b21f168701",
+      "sha256": "7832b1b0b58ada259558466110da2b5129d519a4bb76eb012ff0492895beb1b1",
       "expectedGlyphs": 300,
       "firstSourceGid": 4,
       "firstSubsetGid": 300,
@@ -57,7 +57,7 @@
     },
     {
       "file": "wrong-unicode.pdf",
-      "sha256": "202d312f973f79ba52baeccc3508131e71351e7fdec2f3ca8978a0bef70e05c6",
+      "sha256": "2b1df5a4397541987027e31a6f2f36b146a5b49a6aba46f5addaf833bdea0a9c",
       "expectedGlyphs": 300,
       "firstSourceGid": 4,
       "firstSubsetGid": 300,
@@ -65,7 +65,7 @@
     },
     {
       "file": "shifted.pdf",
-      "sha256": "b39df16c7ad94559f20f955df6911a26d6bd5145364c9791fff5c4e2acd0edc8",
+      "sha256": "bc2e693dcfb357b1cbf7b9953399c866767eb0d1ac95f38c704a2b2b5ced471c",
       "expectedGlyphs": 300,
       "firstSourceGid": 4,
       "firstSubsetGid": 1,
@@ -73,7 +73,7 @@
     },
     {
       "file": "overprint.pdf",
-      "sha256": "c7142d21c7288ebb5aff1d017094be741e2d2222cde18f713f2195198c8d860b",
+      "sha256": "f895155aef67e214530857052fe06648ae25a629f3f5b667ea4a35626b1c4379",
       "expectedGlyphs": 300,
       "firstSourceGid": 4,
       "firstSubsetGid": 1,
