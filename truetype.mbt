@@ -72,11 +72,7 @@ fn u32_index(bytes : BytesView, at : Int32) -> Int32 raise GuardError {
 }
 
 ///|
-fn parse_truetype(
-  bytes : Bytes,
-  outline_budget : Ref[Int32],
-) -> TrueType raise GuardError {
-  let input : BytesView = bytes[:]
+fn sfnt_tables(input : BytesView) -> Map[Bytes, BytesView] raise GuardError {
   if input.length() < 12 ||
     (input[:4] != b"\x00\x01\x00\x00" && input[:4] != b"true") {
     raise Unsupported("FontFile2 is not a static TrueType sfnt")
@@ -96,6 +92,15 @@ fn parse_truetype(
     }
     tables.set(name, sfnt_view(input, offset, length))
   }
+  tables
+}
+
+///|
+fn parse_truetype(
+  bytes : Bytes,
+  outline_budget : Ref[Int32],
+) -> TrueType raise GuardError {
+  let tables = sfnt_tables(bytes[:])
   if tables.contains(b"fvar") ||
     tables.contains(b"gvar") ||
     tables.contains(b"COLR") ||

@@ -10,7 +10,11 @@ pub fn check(Bytes, Bytes) -> Report
 
 pub fn check_by_position(Bytes, Bytes) -> Report
 
+pub fn font_metadata_input_error(String) -> FontMetadata
+
 pub fn input_error(String, String) -> Report
+
+pub fn inspect_font_metadata(Bytes) -> FontMetadata
 
 pub let version : String
 
@@ -50,6 +54,28 @@ pub struct Diagnostic {
   cmap : CMapDiagnostic?
 }
 pub fn Diagnostic::to_json(Self) -> @json.Json
+
+#derive(@json.ToJson)
+pub struct FontMetadata {
+  schema_version : Int32
+  tool_version : String
+  outcome : String
+  exit_code : Int32
+  records : Array[FontNameRecord]
+  skipped_records : Int32
+  message : String?
+}
+pub fn FontMetadata::to_json(Self) -> @json.Json
+
+#derive(@json.ToJson)
+pub struct FontNameRecord {
+  name_id : Int32
+  platform_id : Int32
+  encoding_id : Int32
+  language_id : Int32
+  value : String
+}
+pub fn FontNameRecord::to_json(Self) -> @json.Json
 
 #derive(@json.ToJson)
 pub struct FormCall {

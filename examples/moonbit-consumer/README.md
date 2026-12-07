@@ -9,6 +9,12 @@ cd examples/moonbit-consumer
 moon run --target js . -- ../../verification/fixtures/pdfkit-0.18.0-300.pdf ../../verification/fixtures/subset-reordered.pdf
 ```
 
+在同一示例目录读取随附 TrueType 字体的版本、版权和许可声明。
+
+```sh
+moon run --target js . -- --font-info ../../verification/assets/LiberationSans-Regular.ttf
+```
+
 将第二个路径的文件名换成下表所列样本可复跑其他结果。JSON 的 `exit_code` 为库返回的结果。集成方也可读取 `outcome` 和 `diagnostics`。
 
 | 候选 | 结果 |

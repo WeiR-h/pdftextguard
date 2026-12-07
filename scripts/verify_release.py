@@ -11,6 +11,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from package_release import batch_snapshot, check_release_docs
+from license_audit import LOCK, check_metadata, snapshot
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,12 +57,14 @@ def verify(moon, offline):
     version = re.search(r'^version = "([^"]+)"$', (ROOT / "moon.mod").read_text(), re.M)[1]
     tag = "v" + version
     check_release_docs(ROOT, version)
+    assets, license_report = snapshot(ROOT)
     _, batch_hashes = batch_snapshot(ROOT)
     run(sys.executable, ROOT / "scripts" / "package_release_test.py")
     build = ["pwsh", "-NoProfile", "-File", ROOT / "scripts/build.ps1", "-Moon", moon, "-Python", sys.executable, "-Test"]
     if offline:
         build.append("-Offline")
     run(*build)
+    font_metadata = check_metadata(ROOT, ROOT / "dist" / f"pdftextguard-{tag}.cjs", assets[LOCK])
     run("node", VERIFICATION / "smoke.cjs")
     run("node", VERIFICATION / "quote_demo.cjs")
     run("node", VERIFICATION / "markdown_test.cjs")
@@ -73,8 +76,7 @@ def verify(moon, offline):
     run(sys.executable, VERIFICATION / "moonbit_consumer_test.py", "--moon", moon, "--output", consumer)
 
     install_baseline(offline)
-    if not (WORK / "benchmark" / "inputs.json").is_file():
-        run(sys.executable, VERIFICATION / "benchmark_fixtures.py")
+    run(sys.executable, VERIFICATION / "benchmark_fixtures.py")
     run("node", VERIFICATION / "benchmark.cjs", BASELINE_TAG, tag)
     benchmark = receipt(WORK / "benchmark" / "comparison.json")
     if benchmark["repetitions"] != 9 or len(benchmark["workloads"]) != 2:
@@ -94,6 +96,7 @@ def verify(moon, offline):
         "moonVersion": MOON_VERSION,
         "mooncVersion": MOONC_VERSION,
         "cliChecks": cli["casesPassed"],
+        "fontCliChecks": cli["fontMetadataChecksPassed"],
         "moonbitTests": "passed",
         "markdownChecks": "passed",
         "pageResultsChecks": "passed",
@@ -105,6 +108,8 @@ def verify(moon, offline):
         "performanceBaseline": BASELINE_TAG,
         "performanceLimitPercent": 10,
         "batchBenchmarkPairs": 20,
+        "licenseAudit": license_report,
+        "fontMetadata": font_metadata,
     }
     write_receipt(VERIFICATION / "acceptance-results.json", acceptance)
     run(sys.executable, ROOT / "scripts" / "package_release.py")

@@ -4,6 +4,7 @@ import argparse
 import hashlib
 from pathlib import Path, PurePosixPath
 import re
+import sys
 from urllib.request import urlopen
 from zipfile import ZipFile
 
@@ -46,6 +47,14 @@ def fetch(tag, destination):
         version = manifest_version(package.read(f"{prefix}/moon.mod").decode("utf-8"))
         if tag != f"v{version}":
             raise ValueError("Packaged module version does not match the release tag")
+        # Use the checked-out version's reviewed lock for its own distribution.
+        root = Path(__file__).resolve().parents[1]
+        lock = root / "verification/assets/license-lock.json"
+        if lock.is_file() and manifest_version((root / "moon.mod").read_text(encoding="utf-8")) == version:
+            sys.path.insert(0, str(root / "scripts"))
+            from license_audit import audit_archive
+            audit = audit_archive(archive, lock.read_bytes(), prefix + "/")
+            print(f"PASS: {audit['lockedFiles']} locked distribution files, {audit['pdfFixtures']} PDF fixtures.")
         package.extractall(destination)
     print(expected + "  " + filename)
 

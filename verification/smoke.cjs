@@ -230,11 +230,34 @@ const malformedCommand = run('check', '--json');
 assert.equal(malformedCommand.status, 2);
 assert.equal(JSON.parse(malformedCommand.stdout).diagnostics[0].side, 'command');
 
+const lock = JSON.parse(readFileSync(join(__dirname, 'assets', 'license-lock.json'), 'utf8'));
+const font = lock.liberation;
+const fontResult = run('font-info', join(__dirname, '..', font.font));
+assert.equal(fontResult.status, 0);
+const metadata = JSON.parse(fontResult.stdout);
+assert.equal(metadata.schema_version, 1);
+assert.equal(metadata.tool_version, version);
+assert.equal(metadata.outcome, 'available');
+for (const [id, expected] of [[1, font.family], [5, font.nameVersion],
+  [13, font.licenseDescription], [14, font.licenseUrl]]) {
+  assert.deepEqual([...new Set(metadata.records.filter(record => record.name_id === id)
+    .map(record => record.value))], [expected]);
+}
+for (const [args, outcome] of [[['font-info', fixed], 'unsupported'],
+  [['font-info'], 'invalid_input']]) {
+  const failure = run(...args);
+  assert.equal(failure.status, 2);
+  const report = JSON.parse(failure.stdout);
+  assert.equal(report.outcome, outcome);
+  assert.equal(report.exit_code, 2);
+}
+
 const result = {
   toolVersion: version,
   node: process.version,
   artifactSha256: createHash('sha256').update(readFileSync(binary)).digest('hex'),
   casesPassed: cases.length + 3,
+  fontMetadataChecksPassed: 3,
   cases: cases.map(({name, exit, report}) => ({
     name, exit, aligned: report.aligned_glyphs, compared: report.compared_glyphs,
     mismatches: report.mismatched_occurrences, diagnostic: report.diagnostics[0] || null,
@@ -242,3 +265,4 @@ const result = {
 };
 writeFileSync(join(__dirname, 'cli-results.json'), JSON.stringify(result, null, 2) + '\n');
 console.log('PASS: ' + result.casesPassed + ' command-line checks.');
+console.log('PASS: ' + result.fontMetadataChecksPassed + ' font-info checks.');

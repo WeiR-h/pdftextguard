@@ -12,6 +12,8 @@
 
 48 页样本由两份既有 PDFKit 导出构造。每份 PDF 的 48 页各有独立的压缩内容流，共用同一个嵌入字体对象。两份文件实际使用了不同的字体子集。最终版在这组样本上比首版耗时减少 **71.7%**，约为 **3.53 倍速度**。共享字体的多页样本适合测重复解析开销，这组结果不代表所有 PDF 的收益。
 
+自 v0.1.2 起，以 Liberation Sans 2.1.5 重制的样本构造两组工作负载，旧版 CLI 与当前 CLI 均使用本轮相同的输入；上表记录早期样本上的历史测量。
+
 逐轮命令行结果保存在 `verification/history/`。最新 ZIP 解压后可复跑 [smoke.cjs](verification/smoke.cjs) 和 [verify_reference.py](verification/verify_reference.py)。后者用 pypdf 核对对象和偏移，用 PDFium 核对指定样本的像素和文字。
 
 在源码工作区复跑五版本性能测试。`dist` 需要对应五个版本的 CJS。

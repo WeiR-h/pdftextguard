@@ -1,5 +1,12 @@
 # 更新记录
 
+## v0.1.2 · 2026-12-07
+
+- 补齐历史 Liberation Sans 1.07.4 的 GNU GPLv2、字体例外原文和对应源码。记录实际历史字体 SHA-256 与 PDF.js 的上游更正。
+- 从上游 2.1.5 TTF 发行包取得实际 OFL 字体、许可证和作者信息，重建 PDFKit、PDFBox、QPDF 与衍生对照 50 份 PDF 样本。
+- 新增 MoonBit `inspect_font_metadata` 与 CLI `font-info`。实际读取 TrueType 名称表的 Unicode 家族名、版本、版权与许可信息，保留原记录 ID、语言和编码。
+- 发布验证新增资产许可锁、缺失与错配拒绝测试，复核实际 GitHub ZIP 和 Mooncakes 源包。库示例新增字体元数据报告一致性检查。
+
 ## v0.1.1 · 2026-11-27
 
 - 使用 MoonBit 1.0 候选工具链检查、构建和测试源码，更新发布验证门槛和复跑说明。

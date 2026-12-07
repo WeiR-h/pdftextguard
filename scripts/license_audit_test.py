@@ -1,0 +1,58 @@
+"""Regression tests for the November font-license distribution failure."""
+
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from zipfile import ZipFile
+
+from license_audit import ROOT, LOCK, audit_archive, snapshot, verify_contents
+
+
+class LicenseAuditTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.assets, cls.report = snapshot(ROOT)
+
+    def verify(self, updates=None, missing=None):
+        files = dict(self.assets)
+        files.update(updates or {})
+        if missing:
+            del files[missing]
+        return verify_contents(files, files.__getitem__)
+
+    def test_current_reviewed_inventory(self):
+        self.assertEqual(self.verify()[1], self.report)
+
+    def test_missing_historical_font_exception(self):
+        with self.assertRaisesRegex(ValueError, "Missing locked asset"):
+            self.verify(missing="verification/assets/legacy-liberation/License.txt")
+
+    def test_same_name_wrong_license(self):
+        with self.assertRaisesRegex(ValueError, "Locked asset hash mismatch"):
+            self.verify({
+                "verification/assets/LICENSE_LIBERATION":
+                    self.assets["verification/assets/legacy-liberation/LICENSE_LIBERATION"],
+            })
+
+    def test_extra_font(self):
+        with self.assertRaisesRegex(ValueError, "Unreviewed asset"):
+            self.verify({"another/LiberationSans.ttf": b"unexpected"})
+
+    def test_modified_pdf(self):
+        with self.assertRaisesRegex(ValueError, "Locked asset hash mismatch"):
+            self.verify({"verification/fixtures/subset-reordered.pdf": b"changed"})
+
+    def test_archive_mismatch_is_rejected(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "candidate.zip"
+            prefix = "PDFTextGuard-test/"
+            with ZipFile(path, "w") as bundle:
+                for name, content in self.assets.items():
+                    bundle.writestr(prefix + name, content)
+            self.assertEqual(audit_archive(path, self.assets[LOCK], prefix), self.report)
+            with self.assertRaisesRegex(ValueError, "Archive license lock differs"):
+                audit_archive(path, self.assets[LOCK] + b" ", prefix)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 from uuid import uuid4
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from license_audit import LOCK, audit_archive, check_metadata, snapshot
 
 ROOT = Path(__file__).resolve().parent.parent
 BATCH_FILES = (
@@ -77,11 +78,17 @@ def main(root=ROOT):
     acceptance = json.loads(receipts["verification/acceptance-results.json"])
     if acceptance.get("batchSourceSha256") != batch_hashes:
         raise ValueError("Batch and Action files differ from the acceptance receipt; run scripts/verify_release.py.")
+    license_assets, license_report = snapshot(root)
+    if (acceptance.get("licenseAudit") != license_report or
+            acceptance.get("fontMetadata") != check_metadata(root, root / cli, license_assets[LOCK])):
+        raise ValueError("License verification receipt differs from the actual release inputs.")
     if (proof["toolVersion"] != version or proof["artifactSha256"] != digest or
             independent["toolVersion"] != version or independent["artifactSha256"] != digest or
             not independent["all_assertions_passed"] or
             acceptance["toolVersion"] != version or acceptance["artifactSha256"] != digest or
-            acceptance["cliChecks"] != proof["casesPassed"] or acceptance["batchChecks"] != "passed"):
+            acceptance["cliChecks"] != proof["casesPassed"] or
+            acceptance["fontCliChecks"] != proof["fontMetadataChecksPassed"] or
+            acceptance["batchChecks"] != "passed"):
         raise ValueError("Build and verify the exact artifact before packaging.")
     for name, expected in independent["quote"]["inputSha256"].items():
         content = (root / name).read_bytes()
@@ -143,7 +150,7 @@ def main(root=ROOT):
                     "verification/qpdf/*.py", "verification/fixtures/qpdf.json",
                     "REVIEW.md", f"dist/PDFTextGuard-v{version}-demo.mp4"):
         members.update(path.relative_to(root).as_posix() for path in root.glob(pattern))
-    verified_files = {**checked_docs, **batch_files, **receipts, cli: cli_bytes}
+    verified_files = {**checked_docs, **batch_files, **receipts, **license_assets, cli: cli_bytes}
     members.update(verified_files)
     archive = root / "dist" / (prefix + ".zip")
     checksum = archive.with_suffix(".zip.sha256")
@@ -159,6 +166,8 @@ def main(root=ROOT):
                 info.compress_type = ZIP_DEFLATED
                 content = verified_files[name] if name in verified_files else (root / name).read_bytes()
                 zip_file.writestr(info, content, compresslevel=9)
+        if audit_archive(pending, license_assets[LOCK], prefix + "/") != license_report:
+            raise ValueError("Packed archive differs from the reviewed license inventory.")
         with pending_checksum.open("x", encoding="ascii") as output:
             cleanup.callback(pending_checksum.unlink, missing_ok=True)
             output.write(f"{sha256(pending.read_bytes()).hexdigest()}  {archive.name}\n")

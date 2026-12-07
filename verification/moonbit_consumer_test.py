@@ -7,14 +7,18 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import tomllib
+from urllib.request import urlopen
 from zipfile import ZipFile
 
 from fetch_release import manifest_version
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from license_audit import LOCK, audit_archive
 EXAMPLE = ROOT / "examples" / "moonbit-consumer"
 FIXTURES = ROOT / "verification" / "fixtures"
 ORIGINAL = "pdfkit-0.18.0-300.pdf"
@@ -82,7 +86,17 @@ def verify(moon, registry, package=None):
         for name in ("moon.mod", "moon.pkg", "main.mbt"):
             shutil.copyfile(EXAMPLE / name, consumer / name)
         installed = None
+        if registry:
+            registry_archive = work / "registry-source.zip"
+            with urlopen(f"https://download.mooncakes.io/user/WeiR-h/pdftextguard/{version}.zip", timeout=90) as response:
+                data = response.read(16 * 1024 * 1024 + 1)
+            if len(data) > 16 * 1024 * 1024:
+                raise ValueError("Mooncakes source archive exceeds the verification size limit.")
+            registry_archive.write_bytes(data)
+            audit = audit_archive(registry_archive, (ROOT / LOCK).read_bytes())
+            print(f"PASS: Mooncakes source archive, {audit['lockedFiles']} locked files and {audit['pdfFixtures']} PDFs.", flush=True)
         if package is not None:
+            audit_archive(package, (ROOT / LOCK).read_bytes())
             installed = work / "packaged-module"
             with ZipFile(package) as archive:
                 bundled = archive.read("moon.mod").decode("utf-8")
@@ -97,6 +111,12 @@ def verify(moon, registry, package=None):
             assert report == run_report(["node", cli, "check", *paths, "--json"], code), name
             cases.append({"baseline": baseline, "candidate": name, "exit_code": code, "outcome": outcome})
             print(f"MoonBit library {name}: {code} {outcome}", flush=True)
+        font = ROOT / "verification/assets/LiberationSans-Regular.ttf"
+        report = run_report(["node", example, "--font-info", font], 0)
+        assert (report["tool_version"], report["exit_code"], report["outcome"]) == (version, 0, "available")
+        assert report == run_report(["node", cli, "font-info", font], 0)
+        cases.append({"font": font.name, "exit_code": 0, "outcome": "available"})
+        print(f"MoonBit library {font.name}: 0 available", flush=True)
     return cases
 
 

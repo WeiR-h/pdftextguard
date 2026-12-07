@@ -12,7 +12,7 @@ extern "js" fn read_file(path : String) -> FileRead =
   #|     try {
   #|       const info = fs.fstatSync(fd);
   #|       if (!info.isFile() || info.size > 32 * 1024 * 1024) {
-  #|         return {error: "input must be a regular PDF of at most 32 MiB"};
+  #|         return {error: "input must be a regular file of at most 32 MiB"};
   #|       }
   #|       const bytes = new Uint8Array(info.size);
   #|       let at = 0;
@@ -44,7 +44,7 @@ extern "js" fn exit_status(code : Int32) -> Unit =
 
 ///|
 fn usage() -> String {
-  "PDFTextGuard v\{@guard.version}\nUsage: pdftextguard check <baseline.pdf> <candidate.pdf> [--json] [--align-by-position] [--markdown-report <path>]\nUse --align-by-position to compare explicit mappings even if drawing order changed. The Markdown report must be a new file.\nExit: 0 pass, 1 regression, 2 inconclusive or input error."
+  "PDFTextGuard v\{@guard.version}\nUsage: pdftextguard check <baseline.pdf> <candidate.pdf> [--json] [--align-by-position] [--markdown-report <path>]\n       pdftextguard font-info <font.ttf>\nUse --align-by-position to compare explicit mappings even if drawing order changed. The Markdown report must be a new file.\nExit: 0 pass, 1 regression, 2 inconclusive or input error."
 }
 
 ///|
@@ -131,6 +131,21 @@ fn main {
   }
   if args.length() == 1 && args[0] == "--version" {
     println("PDFTextGuard v\{@guard.version}")
+    return
+  }
+  if args[0] == "font-info" {
+    let report = if args.length() != 2 {
+      @guard.font_metadata_input_error("font-info expects exactly one font file")
+    } else {
+      let file = read_file(args[1])
+      if file.error().is_empty() {
+        @guard.inspect_font_metadata(file.bytes())
+      } else {
+        @guard.font_metadata_input_error(file.error())
+      }
+    }
+    println(@json.to_json(report).stringify(indent=2))
+    exit_status(report.exit_code)
     return
   }
   let mut output_json = false

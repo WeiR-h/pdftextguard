@@ -25,6 +25,12 @@ $TargetDir = [IO.Path]::GetFullPath($TargetDir)
 
 Push-Location -LiteralPath $project
 try {
+    if ($Test) {
+        & $Python (Join-Path $PSScriptRoot 'license_audit.py')
+        if ($LASTEXITCODE -ne 0) { throw 'Release asset license inventory failed.' }
+        & $Python (Join-Path $PSScriptRoot 'license_audit_test.py')
+        if ($LASTEXITCODE -ne 0) { throw 'License regression tests failed.' }
+    }
     $helper = Join-Path $PSScriptRoot 'pin-mooncakes.py'
     if ($Offline) { & $Python $helper --offline } else { & $Python $helper }
     if ($LASTEXITCODE -ne 0) { throw 'Could not prepare pinned Mooncakes dependencies.' }
@@ -52,6 +58,10 @@ try {
     $filename = "pdftextguard-$version.cjs"
     $entry = Join-Path $dist $filename
     [IO.File]::WriteAllBytes($entry, [IO.File]::ReadAllBytes($artifact))
+    if ($Test) {
+        & $Python (Join-Path $PSScriptRoot 'license_audit.py') --metadata $entry
+        if ($LASTEXITCODE -ne 0) { throw 'Actual font metadata differs from its reviewed license.' }
+    }
     foreach ($document in @('LICENSE', 'THIRD_PARTY.md', 'LICENSE-APACHE-2.0', 'LICENSE-MOONBIT-CORE-NOTICE')) {
         [IO.File]::WriteAllBytes((Join-Path $dist $document), [IO.File]::ReadAllBytes((Join-Path $project $document)))
     }
