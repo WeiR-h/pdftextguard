@@ -1,9 +1,10 @@
 {
-  "toolVersion": "0.1.1",
-  "artifactSha256": "542703f5f0586c5ccfb374ce8d9528f4dde14d6b71c6bbd2c517498b619e82ff",
+  "toolVersion": "0.1.2",
+  "artifactSha256": "368edc6755d773231f5e4d98fc600b024a5f73c46aab623964506314cddb5895",
   "moonVersion": "0.1.20261126",
   "mooncVersion": "v1.0.0-rc1+3c0520448",
   "cliChecks": 56,
+  "fontCliChecks": 3,
   "moonbitTests": "passed",
   "markdownChecks": "passed",
   "pageResultsChecks": "passed",
@@ -11,7 +12,7 @@
   "batchSourceSha256": {
     "action.yml": "7b0fc3675e4e4b385c0ac49bb3ee84186e0c6bd2f89a1fc4b317a1d380b87ce8",
     "verification/action_gate.cjs": "faa56fb8b7c3213a26248088cb379301a76f9b232f2530c0a73dee1e3bb2de01",
-    "verification/fetch_release.py": "3b5eb3212b34f23011820dade956a72ae3fadf06e189df1d03e39e73a4e222fc",
+    "verification/fetch_release.py": "cf30d089a89886804c52128c4451ec21b9738c77f20956cd0c0df6e01b2120e4",
     "verification/gate.cjs": "16ab7b343d2689f98222978ca185c7f6db79154a895e5ee16e6e3eaffc7f4120",
     "verification/install_action.py": "86836bac46253def9a1afda62d7a31adbf63ce50bb6c4d628a85ede9e93247e7",
     "verification/install_action_test.py": "20c9b7ec96fdb31f0649dfe4049acdabb266944c996297c9892c8f99f68c9976",
@@ -66,9 +67,32 @@
       "candidate": "quote-encrypted.pdf",
       "exit_code": 2,
       "outcome": "inconclusive"
+    },
+    {
+      "font": "LiberationSans-Regular.ttf",
+      "exit_code": 0,
+      "outcome": "available"
     }
   ],
   "performanceBaseline": "v0.0.11",
   "performanceLimitPercent": 10,
-  "batchBenchmarkPairs": 20
+  "batchBenchmarkPairs": 20,
+  "licenseAudit": {
+    "lockSha256": "097805c9a3bcc018b86b6cbfe2d04af0d74f59aedfb19e948564f7aab2756050",
+    "lockedFiles": 72,
+    "pdfFixtures": 54,
+    "liberationFixtures": 50,
+    "quoteFixtures": 4,
+    "fontSha256": "76d04c18ea243f426b7de1f3ad208e927008f961dc5945e5aad352d0dfde8ee8",
+    "fontLicenseSha256": "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b",
+    "legacySourceSha256": "ad98b7498dc2992f7f0868f79b65ce4a720a3acdb63ab3f1f1cb6881117a5406"
+  },
+  "fontMetadata": {
+    "fontVersion": "Version 2.1.5",
+    "family": "Liberation Sans",
+    "licenseDescription": "Licensed under the SIL Open Font License, Version 1.1",
+    "licenseUrl": "http://scripts.sil.org/OFL",
+    "decodedRecords": 8,
+    "skippedRecords": 8
+  }
 }

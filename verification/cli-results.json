@@ -1,8 +1,9 @@
 {
-  "toolVersion": "0.1.1",
+  "toolVersion": "0.1.2",
   "node": "v24.13.0",
-  "artifactSha256": "542703f5f0586c5ccfb374ce8d9528f4dde14d6b71c6bbd2c517498b619e82ff",
+  "artifactSha256": "368edc6755d773231f5e4d98fc600b024a5f73c46aab623964506314cddb5895",
   "casesPassed": 56,
+  "fontMetadataChecksPassed": 3,
   "cases": [
     {
       "name": "same ready export",

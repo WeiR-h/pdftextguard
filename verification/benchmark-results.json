@@ -12,45 +12,45 @@
       "baseline": "verification/fixtures/pdfkit-0.18.0-300.pdf",
       "candidate": "verification/fixtures/subset-reordered.pdf",
       "input_sha256": [
-        "ff6e2e3bde5109cd2fc9a8e33f14a3046ef66ccad3255d9cb9ecbc4f1c0da013",
-        "bd4e22e22d79e4165c6995dbd1597b1cccd728ab8d45957ca7a526b21f168701"
+        "00f3ada336cad5099eef15f98acef6192077b792f820a39a9914891b352a88a3",
+        "7832b1b0b58ada259558466110da2b5129d519a4bb76eb012ff0492895beb1b1"
       ],
       "measurements": [
         {
           "version": "v0.0.11",
           "binary_sha256": "12befbf8d0e03661d29c542553acbc48c0b1b82fbb8c3b98c4bcfb3b3774fd55",
           "samples_ms": [
-            156.02,
-            154.34,
-            154.63,
-            153.87,
-            150.69,
-            155.64,
-            150.97,
-            154.32,
-            154.25
+            160.32,
+            153.43,
+            162.7,
+            158.45,
+            157.42,
+            157.14,
+            161.52,
+            157.67,
+            161.5
           ],
-          "median_ms": 154.32,
-          "min_ms": 150.69,
-          "max_ms": 156.02
+          "median_ms": 158.45,
+          "min_ms": 153.43,
+          "max_ms": 162.7
         },
         {
-          "version": "v0.1.1",
-          "binary_sha256": "542703f5f0586c5ccfb374ce8d9528f4dde14d6b71c6bbd2c517498b619e82ff",
+          "version": "v0.1.2",
+          "binary_sha256": "368edc6755d773231f5e4d98fc600b024a5f73c46aab623964506314cddb5895",
           "samples_ms": [
-            153.68,
-            152.13,
-            151.16,
-            156.16,
-            153.22,
-            152.76,
-            152.53,
+            161.97,
             154.36,
-            157.77
+            161.92,
+            162.43,
+            161.67,
+            156.98,
+            164.68,
+            161.92,
+            154.97
           ],
-          "median_ms": 153.22,
-          "min_ms": 151.16,
-          "max_ms": 157.77
+          "median_ms": 161.92,
+          "min_ms": 154.36,
+          "max_ms": 164.68
         }
       ]
     },
@@ -61,45 +61,45 @@
       "baseline": ".work/benchmark/48-baseline.pdf",
       "candidate": ".work/benchmark/48-candidate.pdf",
       "input_sha256": [
-        "43cced8beafe8749b34e9a27cb0a03f8572f6221cf121a94d48309165dfaa338",
-        "02937d64f0d01f561dec729c9d5c2018629ddc0725ed0c592cfd66026e249c37"
+        "324a154f8a24cc278575a4aa2a051c11115d2d6692c41341f2f06346aada6b33",
+        "a6ced47664f2272d26029434c2b620b45845dab0de61f9b144f4178cb900e5d9"
       ],
       "measurements": [
         {
           "version": "v0.0.11",
           "binary_sha256": "12befbf8d0e03661d29c542553acbc48c0b1b82fbb8c3b98c4bcfb3b3774fd55",
           "samples_ms": [
-            262.96,
-            276.13,
-            265.28,
-            268.31,
-            260.21,
+            283.35,
+            286.36,
+            290.77,
+            284.77,
+            287.62,
+            285.51,
+            281.32,
             271.21,
-            268.82,
-            264.61,
-            268.96
+            287.22
           ],
-          "median_ms": 268.31,
-          "min_ms": 260.21,
-          "max_ms": 276.13
+          "median_ms": 285.51,
+          "min_ms": 271.21,
+          "max_ms": 290.77
         },
         {
-          "version": "v0.1.1",
-          "binary_sha256": "542703f5f0586c5ccfb374ce8d9528f4dde14d6b71c6bbd2c517498b619e82ff",
+          "version": "v0.1.2",
+          "binary_sha256": "368edc6755d773231f5e4d98fc600b024a5f73c46aab623964506314cddb5895",
           "samples_ms": [
-            269.45,
-            267.46,
-            278.5,
-            276.55,
-            271.58,
-            269.78,
-            270.12,
-            269.89,
-            269.2
+            279,
+            289.64,
+            281,
+            282.82,
+            281.22,
+            282.68,
+            284.88,
+            281.11,
+            288.35
           ],
-          "median_ms": 269.89,
-          "min_ms": 267.46,
-          "max_ms": 278.5
+          "median_ms": 282.68,
+          "min_ms": 279,
+          "max_ms": 289.64
         }
       ]
     }
