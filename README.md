@@ -126,7 +126,7 @@ python scripts/license_audit.py --metadata dist/pdftextguard-v0.1.3.cjs
 
 ## 从源码构建与复跑
 
-在源码目录运行。按 MoonBit 官方指南安装工具链，运行 `moon version --all` 确认 `moonc` 达到 `1.0.0-rc1`。本版发布验证固定使用 `moon 0.1.30261126` 和 `moonc v1.0.0-rc1+3c0520448`。[官方安装指南](https://www.moonbitlang.com/download/) · [源码检查、构建和测试](https://github.com/WeiR-h/pdftextguard/actions/workflows/source-verify.yml)
+在源码目录运行。按 MoonBit 官方指南安装工具链，运行 `moon version --all` 确认 `moonc` 达到 `1.0.0-rc1`。本版发布验证固定使用 `moon 0.1.20261126` 和 `moonc v1.0.0-rc1+3c0520448`。[官方安装指南](https://www.moonbitlang.com/download/) · [源码检查、构建和测试](https://github.com/WeiR-h/pdftextguard/actions/workflows/source-verify.yml)
 
 构建脚本按依赖锁校验 Mooncakes 源包。首次构建需要可访问 Mooncakes 的网络，已准备本地包时可加 `-Offline`。已安装的 `moon` 不在 PATH 时，传入 `-Moon <moon 可执行文件路径>`。[依赖锁](scripts/mooncakes-lock.json)
 

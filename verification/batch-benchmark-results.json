@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "metric": "elapsed CLI time for 20 sequential quote pairs including Node startup, JSON and Markdown",
-  "toolVersion": "0.1.2",
-  "artifactSha256": "368edc6755d773231f5e4d98fc600b024a5f73c46aab623964506314cddb5895",
+  "toolVersion": "0.1.3",
+  "artifactSha256": "9449d12aeb959df4c75b4a7a85b2638866d1b527e022d24c8c7b976caa707363",
   "platform": "linux",
   "node": "v24.13.0",
   "cpu": "AMD EPYC 7763 64-Core Processor",
@@ -12,7 +12,7 @@
     "regression": 7,
     "inconclusive": 6
   },
-  "elapsed_ms": 3067.66,
+  "elapsed_ms": 2873.86,
   "inputSha256": {
     "verification/fixtures/quote-classic.pdf": "383f7bb5ca14bae9975627765c26aee4e70d9f7fb21970b26b60bfbdbf01a941",
     "verification/fixtures/quote-compressed.pdf": "582d459988031620d5c1390019fc2a8e4e3369275eab958991fb2f2ce6fd1f1c",
