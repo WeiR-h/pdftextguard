@@ -121,6 +121,12 @@ def main(root=ROOT):
         "verification/acceptance-results.json",
         "verification/pdfkit/package-lock.json", "verification/pdfkit/generate.cjs",
         "verification/assets/LiberationSans-Regular.ttf", "verification/assets/LICENSE_LIBERATION",
+        "verification/assets/legacy-liberation/README.md",
+        "verification/assets/legacy-liberation/COPYING",
+        "verification/assets/legacy-liberation/License.txt",
+        "verification/assets/legacy-liberation/LICENSE_LIBERATION",
+        "verification/assets/legacy-liberation/AUTHORS",
+        "verification/assets/legacy-liberation/liberation-fonts-1.07.4.tar.gz",
     }
     for pattern in ("*.mbt", "*.mbti", "cmd/pdftextguard/*.mbt", "cmd/pdftextguard/*.mbti",
                     "scripts/*.py", "scripts/*.ps1",
