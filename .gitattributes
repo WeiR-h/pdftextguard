@@ -1,3 +1,11 @@
+# Source scripts use LF on every platform. Hash-locked assets keep exact bytes.
+* text=auto eol=lf
+LICENSE -text
+LICENSE-APACHE-2.0 -text
+LICENSE-MOONBIT-CORE-NOTICE -text
+verification/assets/** -text
+verification/fixtures/** -text
+
 # Keep the original third-party license bytes (including upstream whitespace).
 verification/assets/LICENSE_LIBERATION -text whitespace=-blank-at-eol,-blank-at-eof
 verification/assets/AUTHORS_LIBERATION -text whitespace=-blank-at-eol,-blank-at-eof

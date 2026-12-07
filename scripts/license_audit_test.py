@@ -1,6 +1,7 @@
 """Regression tests for the November font-license distribution failure."""
 
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
@@ -41,6 +42,17 @@ class LicenseAuditTest(unittest.TestCase):
     def test_modified_pdf(self):
         with self.assertRaisesRegex(ValueError, "Locked asset hash mismatch"):
             self.verify({"verification/fixtures/subset-reordered.pdf": b"changed"})
+
+    def test_git_checkout_preserves_locked_bytes(self):
+        if not (ROOT / ".git").exists():
+            self.skipTest("release archives have no Git checkout")
+        values = subprocess.check_output(
+            ["git", "check-attr", "-z", "text", "--", *sorted(self.assets)], cwd=ROOT
+        ).split(b"\x00")
+        self.assertEqual(len(values), 3 * len(self.assets) + 1)
+        for path, attribute, value in zip(values[0::3], values[1::3], values[2::3]):
+            self.assertEqual(attribute, b"text")
+            self.assertEqual(value, b"unset", path.decode("utf-8"))
 
     def test_archive_mismatch_is_rejected(self):
         with TemporaryDirectory() as directory:
