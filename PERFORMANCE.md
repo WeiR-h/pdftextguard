@@ -30,3 +30,7 @@ node .\verification\benchmark.cjs v0.0.1 v0.0.2 v0.0.3 v0.0.4 v0.0.5
 ```sh
 node verification/batch_benchmark.cjs batch-benchmark-results.json
 ```
+
+### v0.1.5 的两次计时
+
+[首次计时](verification/history/v0.1.5-initial-timing.json)单页中位数为 325.22 与 361.68 ms，增加 11.21%，超过 10% 阈值。保留同一个 CLI 和相同输入，重新执行完整的两组交替计时。第二次单页为 360.18 与 368.18 ms，48 页为 561.84 与 599.20 ms，均在阈值内。首次超限和复测结果均保留，不将波动解释为性能提升。

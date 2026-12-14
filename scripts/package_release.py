@@ -20,6 +20,7 @@ BATCH_FILES = (
     "verification/suite.cjs",
     "verification/suite_test.cjs",
     "verification/page_results_test.py",
+    "verification/mixed_exports_test.py",
     "verification/quote_demo.cjs",
     "verification/batch_benchmark.cjs",
     "examples/quote-pairs.json",

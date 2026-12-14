@@ -70,6 +70,7 @@ pub struct EmbeddedFont {
   metadata_status : String
   pages : Array[Int32]
   mut draws : Int32
+  mut distinct_gids : Int32
 }
 pub fn EmbeddedFont::to_json(Self) -> @json.Json
 

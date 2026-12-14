@@ -73,4 +73,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from mixed_exports_test import verify as verify_mixed
+    verify_mixed()
     main()

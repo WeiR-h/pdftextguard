@@ -1,0 +1,107 @@
+{
+  "metric": "end-to-end CLI wall time including Node startup and input I/O",
+  "repetitions": 9,
+  "node": "v24.13.0",
+  "platform": "win32",
+  "cpu": "AMD Ryzen 7 5800H with Radeon Graphics         ",
+  "workloads": [
+    {
+      "name": "one-page",
+      "pages": 1,
+      "glyph_occurrences": 300,
+      "baseline": "verification/fixtures/pdfkit-0.18.0-300.pdf",
+      "candidate": "verification/fixtures/subset-reordered.pdf",
+      "input_sha256": [
+        "00f3ada336cad5099eef15f98acef6192077b792f820a39a9914891b352a88a3",
+        "7832b1b0b58ada259558466110da2b5129d519a4bb76eb012ff0492895beb1b1"
+      ],
+      "measurements": [
+        {
+          "version": "v0.0.11",
+          "binary_sha256": "12befbf8d0e03661d29c542553acbc48c0b1b82fbb8c3b98c4bcfb3b3774fd55",
+          "samples_ms": [
+            379.2,
+            338.92,
+            342.69,
+            335.79,
+            325.22,
+            318.26,
+            314.15,
+            321.08,
+            320.73
+          ],
+          "median_ms": 325.22,
+          "min_ms": 314.15,
+          "max_ms": 379.2
+        },
+        {
+          "version": "v0.1.5",
+          "binary_sha256": "c18dac565649d0d1b17d6084d63e01658410d2a57a818cfaa35b811926172f6b",
+          "samples_ms": [
+            361.68,
+            388.1,
+            369.22,
+            382.15,
+            347.3,
+            276.27,
+            325.63,
+            362.83,
+            319.75
+          ],
+          "median_ms": 361.68,
+          "min_ms": 276.27,
+          "max_ms": 388.1
+        }
+      ]
+    },
+    {
+      "name": "48-pages-shared-font",
+      "pages": 48,
+      "glyph_occurrences": 14400,
+      "baseline": ".work/benchmark/48-baseline.pdf",
+      "candidate": ".work/benchmark/48-candidate.pdf",
+      "input_sha256": [
+        "324a154f8a24cc278575a4aa2a051c11115d2d6692c41341f2f06346aada6b33",
+        "a6ced47664f2272d26029434c2b620b45845dab0de61f9b144f4178cb900e5d9"
+      ],
+      "measurements": [
+        {
+          "version": "v0.0.11",
+          "binary_sha256": "12befbf8d0e03661d29c542553acbc48c0b1b82fbb8c3b98c4bcfb3b3774fd55",
+          "samples_ms": [
+            448.99,
+            515.8,
+            502.05,
+            509.44,
+            463.98,
+            543.17,
+            469.77,
+            579.43,
+            571.78
+          ],
+          "median_ms": 509.44,
+          "min_ms": 448.99,
+          "max_ms": 579.43
+        },
+        {
+          "version": "v0.1.5",
+          "binary_sha256": "c18dac565649d0d1b17d6084d63e01658410d2a57a818cfaa35b811926172f6b",
+          "samples_ms": [
+            488.85,
+            548.17,
+            523.86,
+            494.48,
+            510.31,
+            569.56,
+            504.53,
+            617.26,
+            598.65
+          ],
+          "median_ms": 523.86,
+          "min_ms": 488.85,
+          "max_ms": 617.26
+        }
+      ]
+    }
+  ]
+}

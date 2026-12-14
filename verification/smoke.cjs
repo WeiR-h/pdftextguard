@@ -256,6 +256,8 @@ const inventories = [
   ['quote-classic', 224, [1, 2]], ['quote-compressed', 224, [1, 2]],
   ['pdfkit-0.18.0-300', 300, [1]], ['subset-reordered', 300, [1]],
   ['nested-form', 300, [1]],
+  ['pdfkit-0.17.2-repeated-a', 300, [1]],
+  ['pdfkit-0.18.0-200', 200, [1]],
 ];
 for (const [name, draws, pages] of inventories) {
   const path = input(name);
@@ -268,6 +270,9 @@ for (const [name, draws, pages] of inventories) {
   const [item] = report.fonts;
   assert.equal(item.sha256, lock.embeddedPrograms[name + '.pdf']);
   assert.equal(item.draws, draws);
+  if (!name.startsWith('quote-')) {
+    assert.equal(item.distinct_gids, name.endsWith('repeated-a') ? 1 : draws);
+  }
   assert.deepEqual(item.pages, pages);
   assert.equal(item.metadata_status, 'unavailable');
   assert.ok(item.font_file_object.number > 0);

@@ -12,6 +12,7 @@ pub struct EmbeddedFont {
   metadata_status : String
   pages : Array[Int32]
   mut draws : Int32
+  mut distinct_gids : Int32
 }
 
 ///|
@@ -63,6 +64,7 @@ pub fn inspect_pdf_fonts(bytes : Bytes) -> FontInventory {
   let scan = scan_document(bytes, "document")
   let fonts : Array[EmbeddedFont] = []
   let seen : Map[Int32, EmbeddedFont] = Map([])
+  let glyphs : Map[Int32, Map[Int32, Bool]] = Map([])
   let mut message = if scan.blocked {
     Some("document scan incomplete")
   } else {
@@ -101,13 +103,20 @@ pub fn inspect_pdf_fonts(bytes : Bytes) -> FontInventory {
             metadata_status: inspect_font_metadata(info.program).outcome,
             pages: [],
             draws: 0,
+            distinct_gids: 0,
           }
           seen.set(file.number, item)
+          glyphs.set(file.number, Map([]))
           fonts.push(item)
           item
         }
       }
       item.draws += 1
+      let distinct = glyphs[file.number]
+      if !distinct.contains(draw.glyph.gid) {
+        distinct.set(draw.glyph.gid, true)
+        item.distinct_gids += 1
+      }
       if item.pages.last() != Some(draw.trace.page) {
         item.pages.push(draw.trace.page)
       }
