@@ -1,5 +1,7 @@
 const { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync,
   unlinkSync, writeFileSync } = require('node:fs');
+const { createHash } = require('node:crypto');
+const { fstatSync, readSync, statSync } = require('node:fs');
 const { dirname, join, resolve } = require('node:path');
 const { check } = require('./gate.cjs');
 
@@ -66,7 +68,58 @@ function writeJson(path, value) {
   }
 }
 
-function runSuite(manifest, output, markdown = false, onReportDirectory) {
+// Optional, local to a single run. A cache hit requires the hashes recorded
+// by the original CLI from the exact bytes it actually checked.
+function digestInput(path) {
+  let fd;
+  try {
+    if (!statSync(path).isFile()) return null;
+    fd = openSync(path, 'r');
+    const before = fstatSync(fd);
+    if (!before.isFile() || before.size > 32 * 1024 * 1024) return null;
+    const hash = createHash('sha256');
+    const buffer = Buffer.allocUnsafe(65536);
+    for (let offset = 0; offset < before.size;) {
+      const n = readSync(fd, buffer, 0, Math.min(buffer.length, before.size - offset), offset);
+      if (!n) return null;
+      hash.update(buffer.subarray(0, n));
+      offset += n;
+    }
+    const after = fstatSync(fd);
+    if (before.size !== after.size || before.mtimeMs !== after.mtimeMs) return null;
+    return hash.digest('hex');
+  } catch {
+    return null;
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
+
+function reuseReport(cache, pair, sidecar) {
+  const key = JSON.stringify([pair.baseline, pair.candidate]);
+  const saved = cache.get(key);
+  if (saved && digestInput(pair.baseline) === saved.baseline &&
+      digestInput(pair.candidate) === saved.candidate) {
+    writeFileSync(sidecar, saved.text, {flag: 'wx'});
+    return {report: JSON.parse(saved.json), reused: true};
+  }
+  cache.delete(key);
+  const report = check(pair.baseline, pair.candidate, sidecar);
+  const text = readFileSync(sidecar, 'utf8');
+  const json = JSON.stringify(report);
+  const baseline = /^\| Baseline \| \d+ \| `([0-9a-f]{64})` \|$/m.exec(text)?.[1];
+  const candidate = /^\| Candidate \| \d+ \| `([0-9a-f]{64})` \|$/m.exec(text)?.[1];
+  if (baseline && candidate && Buffer.byteLength(text) + Buffer.byteLength(json) <= 512 * 1024) {
+    if (cache.size >= 8) cache.delete(cache.keys().next().value);
+    cache.set(key, {baseline, candidate, text, json});
+  }
+  return {report, reused: false};
+}
+
+function runSuite(manifest, output, markdown = false, onReportDirectory, reuse = false) {
+  if (reuse && !markdown) throw Error('Report reuse requires Markdown input hashes.');
+  const cache = new Map();
+  let reused = 0;
   const input = readPairs(manifest);
   const directory = resolve(output);
   mkdirSync(directory);
@@ -85,7 +138,10 @@ function runSuite(manifest, output, markdown = false, onReportDirectory) {
       const markdownPath = markdown ? name + '.md' : undefined;
       const sidecar = markdownPath && join(directory, markdownPath);
       stage = 'check';
-      const report = check(pair.baseline, pair.candidate, sidecar);
+      const verified = reuse ? reuseReport(cache, pair, sidecar)
+        : {report: check(pair.baseline, pair.candidate, sidecar)};
+      const report = verified.report;
+      if (verified.reused) reused++;
       stage = 'write_report';
       if (sidecar && !existsSync(sidecar)) throw Error('Could not write Markdown.');
       writeJson(join(directory, reportPath), report);
@@ -109,7 +165,7 @@ function runSuite(manifest, output, markdown = false, onReportDirectory) {
     if (markdownPath) writeFileSync(markdownPath, markdownSummary(summary), {flag: 'wx'});
     const reportPath = join(directory, 'summary.json');
     writeJson(reportPath, summary);
-    return {summary, directory, reportPath, markdownPath};
+    return {summary, directory, reportPath, markdownPath, reused};
   } catch (error) {
     const failure = {schema_version: 1, kind: 'suite_execution_error', stage,
       completed_pairs: pairs.length, ...(activePair && {pair: activePair})};
@@ -125,11 +181,13 @@ function runSuite(manifest, output, markdown = false, onReportDirectory) {
 
 if (require.main === module) {
   try {
-    const [manifest, output, flag, ...extra] = process.argv.slice(2);
-    if (!manifest || !output || (flag !== undefined && flag !== '--markdown') || extra.length) {
-      throw Error('Usage: node verification/suite.cjs pairs.json reports [--markdown]');
+    const [manifest, output, flag, reuse, ...extra] = process.argv.slice(2);
+    if (!manifest || !output || (flag !== undefined && flag !== '--markdown') ||
+        (reuse !== undefined && reuse !== '--reuse-identical') || extra.length) {
+      throw Error('Usage: node verification/suite.cjs pairs.json reports [--markdown [--reuse-identical]]');
     }
-    const result = runSuite(manifest, output, flag === '--markdown');
+    const result = runSuite(manifest, output, flag === '--markdown', undefined, Boolean(reuse));
+    if (reuse) console.log('Reused pairs: ' + result.reused);
     console.log(`PDFTextGuard suite: ${result.summary.outcome}. Report: ${result.reportPath}`);
     process.exitCode = result.summary.exit_code;
   } catch (error) {
@@ -138,4 +196,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { runSuite, markdownSummary };
+module.exports = { runSuite, markdownSummary, reuseReport };

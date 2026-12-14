@@ -160,6 +160,25 @@ fn assign_unique_positions(
 }
 
 ///|
+// Conservative proof for ordinary horizontal lines. Each new line is
+// strictly below its predecessor, all origins in a line have identical y,
+// and x increases. Wider than both the tolerance and an index cell.
+fn separated_rows(uses : Array[GlyphUse]) -> Bool {
+  for i in 1..<uses.length() {
+    let a = uses[i - 1].pose
+    let b = uses[i].pose
+    if a.y == b.y {
+      if b.x - a.x <= 0.02 {
+        return false
+      }
+    } else if a.y - b.y <= 0.02 {
+      return false
+    }
+  }
+  true
+}
+
+///|
 fn align_page(
   baseline : PageScan,
   candidate : PageScan,
@@ -212,6 +231,9 @@ fn align_page(
       break
     }
     exact = exact && exact_pose(previous.pose, current.pose)
+  }
+  if exact && separated_rows(old) {
+    return Some(DrawingOrder)
   }
   // With identical poses and shapes in order, overlap on either side is
   // equivalent, so build one index. Offset or reorder cases check both

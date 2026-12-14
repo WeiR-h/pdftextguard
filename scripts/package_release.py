@@ -103,6 +103,7 @@ def main(root=ROOT):
     quote_pdfs = {name: expected for name, expected in independent["quote"]["inputSha256"].items()
                   if name.endswith(".pdf")}
     if (batch["toolVersion"] != version or batch["artifactSha256"] != digest or
+            batch["reuseIdentical"]["reused"] != 17 or batch["reuseIdentical"]["filesCompared"] != 42 or
             batch["pairs"] != acceptance["batchBenchmarkPairs"] or
             batch["inputSha256"] != quote_pdfs):
         raise ValueError("Batch benchmark receipt does not match the tested binary and quote samples.")

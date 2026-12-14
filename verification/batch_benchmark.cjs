@@ -43,6 +43,18 @@ try {
     assert.ok(readFileSync(join(reports, pair.report_path)).length);
     assert.ok(readFileSync(join(reports, pair.markdown_path)).length);
   }
+  const cached = join(directory, 'reuse');
+  const again = performance.now();
+  const replay = spawnSync(process.execPath,
+    [join(__dirname, 'suite.cjs'), manifest, cached, '--markdown', '--reuse-identical'],
+    {encoding: 'utf8', timeout: 120_000});
+  const reusedMs = performance.now() - again;
+  assert.equal(replay.status, 2, replay.stderr);
+  assert.match(replay.stdout, /Reused pairs: 17\b/);
+  const files = ['summary.json', 'summary.md',
+    ...summary.pairs.flatMap(row => [row.report_path, row.markdown_path])];
+  for (const file of files) assert.deepEqual(readFileSync(join(reports, file)), readFileSync(join(cached, file)));
+  console.log('PASS: 17 reused pairs, 42 byte-identical reports in ' + reusedMs.toFixed(2) + ' ms.');
   const inputs = new Set(pairs.flatMap(pair => [pair.baseline, pair.candidate]));
   const proof = {
     schema_version: 1,
@@ -55,6 +67,7 @@ try {
     pairs: pairs.length,
     counts: summary.counts,
     elapsed_ms: Number(elapsed.toFixed(2)),
+    reuseIdentical: {elapsed_ms: Number(reusedMs.toFixed(2)), reused: 17, filesCompared: files.length},
     inputSha256: Object.fromEntries([...inputs].map(path => [relative(root, path).split('\\').join('/'), digest(path)])),
   };
   writeFileSync(output, JSON.stringify(proof, null, 2) + '\n', 'utf8');

@@ -131,6 +131,20 @@ try {
   assert.deepEqual(pass.summary.counts, {pass: 2, regression: 0, inconclusive: 0});
   assert.ok(pass.reports.every(report => report.compared_glyphs === 300));
 
+  const { reuseReport } = require('./suite.cjs');
+  const cache = new Map();
+  const pair = {baseline: join(input, good.baseline), candidate: join(input, good.candidate)};
+  const first = reuseReport(cache, pair, join(work, 'first.md'));
+  const second = reuseReport(cache, pair, join(work, 'second.md'));
+  assert.equal(first.reused, false);
+  assert.equal(second.reused, true);
+  assert.deepEqual(second.report, first.report);
+  assert.throws(() => reuseReport(cache, pair, join(work, 'first.md')), /EEXIST/);
+  copyFileSync(join(input, regression.candidate), pair.candidate);
+  const changed = reuseReport(cache, pair, join(work, 'changed.md'));
+  assert.equal(changed.reused, false);
+  assert.equal(changed.report.exit_code, 1);
+  copyFileSync(join(__dirname, 'fixtures', fixtures[good.candidate]), pair.candidate);
   const bad = compare('回归阻断', [regression], 1, false);
   assert.equal(bad.reports[0].mismatched_occurrences, 1);
   assert.deepEqual(bad.reports[0].diagnostics[0].candidate.unicode, ['U+005A']);

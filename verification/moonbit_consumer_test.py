@@ -39,6 +39,9 @@ def build_example(moon, work, consumer, registry, installed=None):
     env = dict(os.environ, MOON_HOME=str(tool_home))
     target = work / "build"
     command = [moon, "build", "--target", "js", "--release", "--target-dir", target]
+    if os.name == "nt":
+        # Limit concurrent compiler processes when building a fresh dependency tree.
+        command.extend(["--jobs", "2"])
     if registry:
         env.pop("MOON_WORK", None)
         env["MOON_HOME"] = str(work / "registry-home")
