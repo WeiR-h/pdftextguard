@@ -12,4 +12,8 @@
 - Releases v0.0.1 through v0.1.1 used Liberation Sans Regular 1.07.4, governed by GNU GPL version 2 with the original Liberation font exceptions. The previous license text for those releases was incorrect. The [historical correction](verification/assets/legacy-liberation/README.md) includes the corrected combined license, both original license files, authors, corresponding source archive and the exact historical font hash.
 - The synthetic quote PDFs embed a subset of [LXGW WenKai Regular 1.510](https://github.com/lxgw/LxgwWenKai/releases/tag/v1.510). The [SIL OFL 1.1 license](verification/assets/OFL-LXGW-WenKai.txt) and [provenance](verification/fixtures/quote.json) accompany the PDFs.
 
+The v0.2.0 captioned demonstration is rendered with the same checked LXGW WenKai 1.510 file. It contains rasterized text. The rendering tools are separate build dependencies. The distribution does not include an FFmpeg executable or the full WenKai TTF.
+
+Run `python scripts/upstream_check.py` for an online byte comparison against the upstream files or `python scripts/check_distributions.py GITHUB.zip MOONCAKES.zip` in the matching source checkout for the offline distribution check. These checks establish file identity and recorded provenance. They cannot infer the licensing of arbitrary PDFs.
+
 The Apache License 2.0 text is included in LICENSE-APACHE-2.0. The original dependency source archives can be fetched using the coordinates and hashes in scripts/mooncakes-lock.json.

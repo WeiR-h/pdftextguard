@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 
+from font_matrix import verify as verify_fonts
 from pypdf import PdfReader
 from pypdf.generic import IndirectObject
 import pypdfium2 as pdfium
@@ -370,6 +371,7 @@ def main():
     result = {
         **checker,
         "all_assertions_passed": True,
+        "embeddedFontMatrix": verify_fonts(),
         "pypdf": version("pypdf"),
         "pypdfium2": version("pypdfium2"),
         "pdfium": str(PDFIUM_INFO),

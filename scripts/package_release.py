@@ -21,6 +21,13 @@ BATCH_FILES = (
     "verification/suite_test.cjs",
     "verification/page_results_test.py",
     "verification/mixed_exports_test.py",
+    "verification/font_matrix.py",
+    "scripts/check_distributions.py",
+    "scripts/upstream_check.py",
+    "scripts/font_origin.py",
+    "scripts/license_audit.py",
+    "scripts/mooncakes-lock.json",
+    "THIRD_PARTY.md",
     "verification/quote_demo.cjs",
     "verification/batch_benchmark.cjs",
     "examples/quote-pairs.json",
@@ -92,6 +99,12 @@ def main(root=ROOT):
             acceptance["inventoryChecks"] != proof["inventoryChecksPassed"] or
             acceptance["batchChecks"] != "passed"):
         raise ValueError("Build and verify the exact artifact before packaging.")
+    matrix = independent["embeddedFontMatrix"]
+    programs = json.loads(license_assets[LOCK])["embeddedPrograms"]
+    if matrix["verifiedPdfs"] != len(programs) or matrix["programs"] != sorted(set(programs.values())):
+        raise ValueError("Independent embedded font evidence differs from the reviewed lock.")
+    if acceptance["embeddedFontMatrix"] != matrix:
+        raise ValueError("Acceptance receipt omits the independent font evidence.")
     for name, expected in independent["quote"]["inputSha256"].items():
         content = (root / name).read_bytes()
         if sha256(content).hexdigest() != expected:

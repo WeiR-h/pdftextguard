@@ -1,6 +1,6 @@
 {
-  "toolVersion": "0.1.7",
-  "artifactSha256": "d8dd5ca9f6c3900aa669333aa4be347cb30a71fe587ff1fabf0ea143a8df59ef",
+  "toolVersion": "0.2.0",
+  "artifactSha256": "de109c8d9c3c5f4557d70b232c00bbb759b78f2765e700ec2aa70f81088086ff",
   "moonVersion": "0.1.20261126",
   "mooncVersion": "v1.0.0-rc1+3c0520448",
   "cliChecks": 56,
@@ -19,8 +19,15 @@
     "verification/install_action_test.py": "20c9b7ec96fdb31f0649dfe4049acdabb266944c996297c9892c8f99f68c9976",
     "verification/suite.cjs": "14c49ddfd1a5be798d21918b45b9d5b2a8ef10886740bd97151c3ca8db0c060a",
     "verification/suite_test.cjs": "3f5fcd79899c4d7349de10afcd9452bf482f61e2de40d9ce515886965c7c75b2",
-    "verification/page_results_test.py": "e489b55fac026ccddb626129178b0a83746b612544be5113915d17d654c0e287",
+    "verification/page_results_test.py": "8e20d4dbd903a3014a7be4b9d432cd96c1ab70646d1e50c16fb8f3e562888d9e",
     "verification/mixed_exports_test.py": "6bda38ef0253498256415814c533d15651863d3d710244cdb850e07ec991232a",
+    "verification/font_matrix.py": "afb0feff069563140703b000016d381989e084b15ba5481a0420578e1295182d",
+    "scripts/check_distributions.py": "f1c7e5fad5695270647fd5eb4a5b51503e2d97319740ca785c280c8ba4317cf8",
+    "scripts/upstream_check.py": "a3cc478ed968b53c62e45b1c4c24a2c94c273ca9c845a36d0eb45d5ca94e1e6d",
+    "scripts/font_origin.py": "84166a2ac0f718de6d419b5184a843709b8ccb84e0d7e91bef45891d0a6d3a3d",
+    "scripts/license_audit.py": "fd6eb4a13ef3b975e082103e8795f3fad37b98df47fb0bad06e2709b9999755f",
+    "scripts/mooncakes-lock.json": "dfac2255e5589a5dbaa63484d64fd4f4eee583dc6d580f2d460a8a90019eb32b",
+    "THIRD_PARTY.md": "a2ac9b1cc8970b659ceb386020922c07f28861d82436879fd30969624fab6b71",
     "verification/quote_demo.cjs": "04437baea131d78ce570d1b142f2c470b22a8fd102677010eabde31392bc0e0a",
     "verification/batch_benchmark.cjs": "6d122aecac28d4d6e70c618ddb7f48d62ebe7776c3ef4b6b864091e341c67f7b",
     "examples/quote-pairs.json": "551584690fefcf5d71c19ddcdd8f9b85048617048d5532a8d826f6b5d3d429f4"
@@ -122,6 +129,23 @@
     "fontSha256": "76d04c18ea243f426b7de1f3ad208e927008f961dc5945e5aad352d0dfde8ee8",
     "fontLicenseSha256": "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b",
     "legacySourceSha256": "ad98b7498dc2992f7f0868f79b65ce4a720a3acdb63ab3f1f1cb6881117a5406"
+  },
+  "embeddedFontMatrix": {
+    "verifiedPdfs": 50,
+    "programs": [
+      "1db2bf92d078bbeceb3fbbc3407db321b7e840aaea4d6fcff0baa428832a775a",
+      "346808fb4aa924b4b4721f21be9f2eac21b34b9f91f9b789e0823a91b42851ca",
+      "56c3fcffc71b922851ccf348e1e0c7afb88f9556eef4950d2b0c959577e45dc2",
+      "75604fba434aa7ff5e36da36166c71a4c39261d8c818934666da7000465420dc",
+      "891762f1c25b09189321f94cf282de08cb839c7c47322d59778d2856a19ef3dc",
+      "d843bd161207057c2cce36a07a4d063fabc1e17a06ae129730be916c30093eec"
+    ],
+    "excludedControls": [
+      "encrypted.pdf",
+      "pdfbox-hybrid-control.pdf",
+      "qpdf-xref-columns-control.pdf",
+      "quote-encrypted.pdf"
+    ]
   },
   "fontMetadata": {
     "fontVersion": "Version 2.1.5",

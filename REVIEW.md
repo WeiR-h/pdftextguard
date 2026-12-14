@@ -1,10 +1,10 @@
-# PDFTextGuard v0.1.7 评审一页纸
+# PDFTextGuard v0.2.0 评审一页纸
 
 **PDF 生成器升级后，页面仍然一样，复制和搜索的字可能已经变了。** PDFTextGuard 面向维护 PDF 导出流程的工程师。它比较同一源文档的两次导出，在 CI 中识别文字层回归并给出可在 PDF 内复核的定位。
 
 ## 两分钟复现
 
-解压 v0.1.7 演示包，用 Node.js 22.3 或更新版本运行 `node verification/quote_demo.cjs`。命令给出中英报价单的通过、回归、无法确认三种结果。再运行 `node verification/demo.cjs` 看 PDFKit 的真实上游回归。包内附 90 秒字幕演示。[演示包](https://github.com/WeiR-h/pdftextguard/releases/download/v0.1.7/PDFTextGuard-v0.1.7.zip) · [ZIP 校验值](https://github.com/WeiR-h/pdftextguard/releases/download/v0.1.7/SHA256SUMS)
+解压 v0.2.0 演示包，用 Node.js 22.3 或更新版本运行 `node verification/quote_demo.cjs`。命令给出中英报价单的通过、回归、无法确认三种结果。再运行 `node verification/demo.cjs` 看 PDFKit 的真实上游回归。包内附 90 秒字幕演示。[演示包](https://github.com/WeiR-h/pdftextguard/releases/download/v0.2.0/PDFTextGuard-v0.2.0.zip) · [ZIP 校验值](https://github.com/WeiR-h/pdftextguard/releases/download/v0.2.0/SHA256SUMS)
 
 | 对照 | 独立参考 | 门禁证据 |
 | --- | --- | --- |
@@ -15,6 +15,14 @@
 
 [报价单样本来源](verification/fixtures/quote.json) · [PDFKit #1659](https://github.com/foliojs/pdfkit/issues/1659) · [独立复核](verification/reference-results.json)
 
+运行 `python verification/inventory_matrix.py` 可逐个核对全部样本。40 份清单匹配，14 份受限输入给出具体原因。独立的 PDF 对象提取可核实其中 50 份内嵌字体数据。
+
+## 核对上次验收反馈
+
+十一月的旧发行包将 Liberation Sans 1.07.4 配上了错误的许可。历史 18 个 Release 已附更正，原始 ZIP 保留。旧字体对应的 GPLv2、字体例外、作者和源文件见[历史补正材料](verification/assets/legacy-liberation/README.md)。当前唯一单独分发的 TTF 为 Liberation Sans 2.1.5。中英报价单嵌入霞鹜文楷 1.510 子集，两种当前字体均附各自的 OFL 文本。
+
+下载两个平台的包后，按 [README](README.md#双平台发行核对) 离线比对，也可运行 `python scripts/upstream_check.py` 在线核对上游。项目自有代码采用 MIT，依赖及样本另见[第三方说明](THIRD_PARTY.md)。
+
 ## 复核内嵌字体
 
 在解压目录运行 `python scripts/font_origin.py verification/fixtures/quote-classic.pdf`。检查报告中两页共 224 次绘制、FontFile2 对象 18 0 R、名称表信息缺失，以及通过双重哈希查到的霞鹜文楷 1.510 来源。实际子集指纹与完整上游 TTF 指纹分开报告。
@@ -23,7 +31,7 @@
 
 MoonBit 负责 PDF 结构检查、字形轮廓与位置配对、CMap 语法和语义比较。匹配时使用实际画出的字形，允许字体子集重新编号。诊断保留页码、码值、字体及 CMap 对象、解压后的字节范围。单次保存的交叉引用流和对象流共用解压预算。加密、增量保存及无法可靠配对时返回 `2`，交给调用方复核。
 
-GitHub Action 提供 JSON 与可选 Markdown，阻断回归和无法确认的结果。MoonBit 独立示例直接调用发布库，比较七组 PDF、一个 TTF、两份内嵌字体清单与四次复用基线的结果，共 14 份报告。[CI 模板](examples/pdf-export-gate.yml) · [公开复跑](https://github.com/WeiR-h/pdftextguard/actions/workflows/release-replay.yml) · [MoonBit 示例](examples/moonbit-consumer/README.md) · [Mooncakes v0.1.7](https://mooncakes.io/docs/WeiR-h/pdftextguard@0.1.7/)
+GitHub Action 提供 JSON 与可选 Markdown，阻断回归和无法确认的结果。MoonBit 独立示例直接调用发布库，比较七组 PDF、一个 TTF、两份内嵌字体清单与四次复用基线的结果，共 14 份报告。[CI 模板](examples/pdf-export-gate.yml) · [公开复跑](https://github.com/WeiR-h/pdftextguard/actions/workflows/release-replay.yml) · [MoonBit 示例](examples/moonbit-consumer/README.md) · [Mooncakes v0.2.0](https://mooncakes.io/docs/WeiR-h/pdftextguard@0.2.0/)
 
 新增 `font-info` 读取实际 TTF 名称表中的版本、版权及许可声明。上游 Liberation Sans 2.1.5 与同一发行包中的 OFL 文本已逐字节核对，50 份相关 PDF 重新生成；历史 1.07.4 的 GPLv2、字体例外与源码均已补齐。发布前后以 72 份文件的清单校验实际分发内容。[字体与样本锁](verification/assets/license-lock.json) · [历史许可更正](verification/assets/legacy-liberation/README.md)
 

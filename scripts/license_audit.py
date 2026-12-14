@@ -121,6 +121,8 @@ def snapshot(root):
 def audit_archive(path, reviewed_lock, prefix=""):
     with ZipFile(path) as archive:
         names = {}
+        canonical = set()
+        expected = json.loads(reviewed_lock)["files"]
         for entry in archive.infolist():
             if entry.is_dir():
                 continue
@@ -130,6 +132,15 @@ def audit_archive(path, reviewed_lock, prefix=""):
             if (not name.startswith(prefix) or not parts or PurePosixPath(relative).is_absolute()
                     or ".." in parts or "\\" in relative or ":" in relative or relative in names):
                 raise ValueError(f"Unexpected archive member: {name}")
+            key = relative.casefold()
+            if key in canonical or relative != PurePosixPath(relative).as_posix():
+                raise ValueError(f"Ambiguous archive member: {name}")
+            canonical.add(key)
+            if relative not in expected:
+                with archive.open(entry) as stream:
+                    header = stream.read(5)
+                if header[:4] in {b"\x00\x01\x00\x00", b"OTTO", b"ttcf", b"wOFF", b"wOF2", b"true"} or header == b"%PDF-":
+                    raise ValueError(f"Unreviewed font or PDF signature: {name}")
             names[relative] = entry
         _, report = verify_contents(names, lambda name: archive.read(names[name]), reviewed_lock)
     return report

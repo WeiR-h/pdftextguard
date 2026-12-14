@@ -110,6 +110,7 @@ def verify(moon, offline):
         "performanceLimitPercent": 10,
         "batchBenchmarkPairs": 20,
         "licenseAudit": license_report,
+        "embeddedFontMatrix": receipt(VERIFICATION / "reference-results.json")["embeddedFontMatrix"],
         "fontMetadata": font_metadata,
     }
     write_receipt(VERIFICATION / "acceptance-results.json", acceptance)

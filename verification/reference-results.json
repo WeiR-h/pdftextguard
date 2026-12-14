@@ -1,7 +1,24 @@
 {
-  "toolVersion": "0.1.7",
-  "artifactSha256": "d8dd5ca9f6c3900aa669333aa4be347cb30a71fe587ff1fabf0ea143a8df59ef",
+  "toolVersion": "0.2.0",
+  "artifactSha256": "de109c8d9c3c5f4557d70b232c00bbb759b78f2765e700ec2aa70f81088086ff",
   "all_assertions_passed": true,
+  "embeddedFontMatrix": {
+    "verifiedPdfs": 50,
+    "programs": [
+      "1db2bf92d078bbeceb3fbbc3407db321b7e840aaea4d6fcff0baa428832a775a",
+      "346808fb4aa924b4b4721f21be9f2eac21b34b9f91f9b789e0823a91b42851ca",
+      "56c3fcffc71b922851ccf348e1e0c7afb88f9556eef4950d2b0c959577e45dc2",
+      "75604fba434aa7ff5e36da36166c71a4c39261d8c818934666da7000465420dc",
+      "891762f1c25b09189321f94cf282de08cb839c7c47322d59778d2856a19ef3dc",
+      "d843bd161207057c2cce36a07a4d063fabc1e17a06ae129730be916c30093eec"
+    ],
+    "excludedControls": [
+      "encrypted.pdf",
+      "pdfbox-hybrid-control.pdf",
+      "qpdf-xref-columns-control.pdf",
+      "quote-encrypted.pdf"
+    ]
+  },
   "pypdf": "6.21.4",
   "pypdfium2": "5.13.0",
   "pdfium": "153.0.7999.0",

@@ -54,6 +54,30 @@ class LicenseAuditTest(unittest.TestCase):
             self.assertEqual(attribute, b"text")
             self.assertEqual(value, b"unset", path.decode("utf-8"))
 
+    def test_renamed_binary_is_rejected(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "candidate.zip"
+            for content in (self.assets["verification/assets/LiberationSans-Regular.ttf"],
+                            self.assets["verification/fixtures/quote-classic.pdf"]):
+                with ZipFile(path, "w") as bundle:
+                    bundle.writestr("sample.dat", content)
+                with self.assertRaisesRegex(ValueError, "Unreviewed font or PDF signature"):
+                    audit_archive(path, self.assets[LOCK])
+
+    def test_ambiguous_paths_are_rejected(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "candidate.zip"
+            for alias in ("license", "./LICENSE"):
+                with ZipFile(path, "w") as bundle:
+                    bundle.writestr("LICENSE", self.assets["LICENSE"])
+                    bundle.writestr(alias, b"unreviewed")
+                with self.assertRaisesRegex(ValueError, "Ambiguous archive member"):
+                    audit_archive(path, self.assets[LOCK])
+
+    def test_missing_core_notice(self):
+        with self.assertRaisesRegex(ValueError, "Missing locked asset"):
+            self.verify(missing="LICENSE-MOONBIT-CORE-NOTICE")
+
     def test_archive_mismatch_is_rejected(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "candidate.zip"

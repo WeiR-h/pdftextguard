@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+from hashlib import sha256
 import re
 import subprocess
 
@@ -30,6 +31,9 @@ def excerpt(name, *, page_index=0, clip=None):
 
 
 def render(tag, work, font_file):
+    lock = json.loads((ROOT / "verification/assets/license-lock.json").read_bytes())
+    if sha256(font_file.read_bytes()).hexdigest() != lock["quote"]["font"]["sha256"]:
+        raise ValueError("The caption font must be the reviewed LXGW WenKai 1.510 release")
     font = lambda size: ImageFont.truetype(str(font_file), size=size)
     proof = json.loads((ROOT / "verification/reference-results.json").read_text(encoding="utf-8"))
     assert "v" + proof["toolVersion"] == tag
@@ -88,15 +92,16 @@ def render(tag, work, font_file):
             "PDFKit 0.17.2 与 0.18.0 绘制相同，文字提取结果不同。",
             "第一页 ToUnicode 17 0 R 的规则声明 1 个范围，实际有 2 个。",
         ], [("旧版 0.17.2", old), ("修复版 0.18.0", current)]),
-        slide(4, "接到 PDF 导出 CI", 15, [
-            "用一份清单检查多组导出，在作业摘要看到受影响的组别与页码。",
-            "0 放行。遇到回归或无法确认时，保留报告并阻断任务。",
-            "中途报错时，已完成的组仍有独立 JSON 与 Markdown 报告。",
+        slide(4, "字体从哪里来", 15, [
+            "pdf-fonts 定位实际绘制所用的字体流 18 0 R，共 224 次绘制。",
+            "子集缺少名称表，无法从中直接读取版本或许可。",
+            "核对整份 PDF 与解压字体的两份指纹，匹配已审样本的来源。",
+            "报价单使用霞鹜文楷 1.510，源文件与授权文本分别核对。",
         ]),
         slide(5, "下载演示包，自己复跑", 12, [
             "github.com/WeiR-h/pdftextguard",
             f"{tag} · ZIP 与 SHA-256 · CLI · 源码 · 独立核对记录",
-            "Mooncakes 库 WeiR-h/pdftextguard",
+            "Mooncakes 库 WeiR-h/pdftextguard · 复用基线，批量检查",
         ]),
     ]
 
