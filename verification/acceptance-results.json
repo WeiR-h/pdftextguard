@@ -1,6 +1,6 @@
 {
-  "toolVersion": "0.1.6",
-  "artifactSha256": "3e31b7eff1c8fd8de94794888b9098118299f18dea5b46712e4e6f02f94833cf",
+  "toolVersion": "0.1.7",
+  "artifactSha256": "d8dd5ca9f6c3900aa669333aa4be347cb30a71fe587ff1fabf0ea143a8df59ef",
   "moonVersion": "0.1.20261126",
   "mooncVersion": "v1.0.0-rc1+3c0520448",
   "cliChecks": 56,
@@ -74,6 +74,40 @@
       "font": "LiberationSans-Regular.ttf",
       "exit_code": 0,
       "outcome": "available"
+    },
+    {
+      "inventory": "quote-classic.pdf",
+      "exit_code": 0,
+      "outcome": "complete"
+    },
+    {
+      "inventory": "quote-encrypted.pdf",
+      "exit_code": 2,
+      "outcome": "inconclusive"
+    },
+    {
+      "preparedBaseline": "quote-classic.pdf",
+      "candidate": "quote-compressed.pdf",
+      "exit_code": 0,
+      "outcome": "pass"
+    },
+    {
+      "preparedBaseline": "quote-classic.pdf",
+      "candidate": "quote-wrong-unicode.pdf",
+      "exit_code": 1,
+      "outcome": "regression"
+    },
+    {
+      "preparedBaseline": "quote-classic.pdf",
+      "candidate": "quote-encrypted.pdf",
+      "exit_code": 2,
+      "outcome": "inconclusive"
+    },
+    {
+      "preparedBaseline": "quote-classic.pdf",
+      "candidate": "quote-compressed.pdf",
+      "exit_code": 0,
+      "outcome": "pass"
     }
   ],
   "performanceBaseline": "v0.0.11",

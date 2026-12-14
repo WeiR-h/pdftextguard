@@ -1,6 +1,6 @@
 {
-  "toolVersion": "0.1.6",
-  "artifactSha256": "3e31b7eff1c8fd8de94794888b9098118299f18dea5b46712e4e6f02f94833cf",
+  "toolVersion": "0.1.7",
+  "artifactSha256": "d8dd5ca9f6c3900aa669333aa4be347cb30a71fe587ff1fabf0ea143a8df59ef",
   "all_assertions_passed": true,
   "pypdf": "6.21.4",
   "pypdfium2": "5.13.0",

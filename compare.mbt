@@ -169,7 +169,15 @@ fn check_impl(
   allow_reorder : Bool,
 ) -> Report {
   let old = scan_document(baseline, "baseline")
-  let current = scan_document(candidate, "candidate")
+  compare_scans(old, scan_document(candidate, "candidate"), allow_reorder)
+}
+
+///|
+fn compare_scans(
+  old : DocumentScan,
+  current : DocumentScan,
+  allow_reorder : Bool,
+) -> Report {
   let pages : Array[PageFindings] = []
   if old.pages.length() == current.pages.length() {
     for index, page in old.pages {

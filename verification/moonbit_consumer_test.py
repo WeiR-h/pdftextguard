@@ -120,6 +120,22 @@ def verify(moon, registry, package=None):
         assert report == run_report(["node", cli, "font-info", font], 0)
         cases.append({"font": font.name, "exit_code": 0, "outcome": "available"})
         print(f"MoonBit library {font.name}: 0 available", flush=True)
+        for name, code in [(QUOTE, 0), ("quote-encrypted.pdf", 2)]:
+            inventory = run_report(["node", example, "--pdf-fonts", FIXTURES / name], code)
+            assert inventory == run_report(["node", cli, "pdf-fonts", FIXTURES / name], code)
+            cases.append({"inventory": name, "exit_code": code, "outcome": inventory["outcome"]})
+        candidates = [("quote-compressed.pdf", 0), ("quote-wrong-unicode.pdf", 1),
+                      ("quote-encrypted.pdf", 2), ("quote-compressed.pdf", 0)]
+        reports = run_report(["node", example, "--series", FIXTURES / QUOTE,
+                              *(FIXTURES / name for name, _ in candidates)], 2)
+        assert len(reports) == len(candidates)
+        for report, (name, code) in zip(reports, candidates):
+            assert report == run_report(["node", cli, "check", FIXTURES / QUOTE,
+                                         FIXTURES / name, "--json"], code)
+            cases.append({"preparedBaseline": QUOTE, "candidate": name,
+                          "exit_code": code, "outcome": report["outcome"]})
+        assert reports[0] == reports[-1]
+        print(f"PASS: {len(cases)} library reports, including a reused baseline and inventories.", flush=True)
     return cases
 
 

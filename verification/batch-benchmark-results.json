@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "metric": "elapsed CLI time for 20 sequential quote pairs including Node startup, JSON and Markdown",
-  "toolVersion": "0.1.6",
-  "artifactSha256": "3e31b7eff1c8fd8de94794888b9098118299f18dea5b46712e4e6f02f94833cf",
+  "toolVersion": "0.1.7",
+  "artifactSha256": "d8dd5ca9f6c3900aa669333aa4be347cb30a71fe587ff1fabf0ea143a8df59ef",
   "platform": "win32",
   "node": "v24.13.0",
   "cpu": "AMD Ryzen 7 5800H with Radeon Graphics",
@@ -12,9 +12,9 @@
     "regression": 7,
     "inconclusive": 6
   },
-  "elapsed_ms": 6657.31,
+  "elapsed_ms": 7734.83,
   "reuseIdentical": {
-    "elapsed_ms": 1322.79,
+    "elapsed_ms": 1367.72,
     "reused": 17,
     "filesCompared": 42
   },

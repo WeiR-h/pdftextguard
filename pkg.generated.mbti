@@ -20,6 +20,8 @@ pub fn inspect_pdf_fonts(Bytes) -> FontInventory
 
 pub fn inventory_input_error(String) -> FontInventory
 
+pub fn prepare_baseline(Bytes) -> PreparedBaseline
+
 pub let version : String
 
 // Errors
@@ -135,6 +137,9 @@ pub struct PageResult {
   diagnostic_codes : Array[String]
 }
 pub fn PageResult::to_json(Self) -> @json.Json
+
+type PreparedBaseline
+pub fn PreparedBaseline::check(Self, Bytes, align_by_position? : Bool) -> Report
 
 #derive(@json.ToJson)
 pub struct Report {

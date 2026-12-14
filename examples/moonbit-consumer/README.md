@@ -29,3 +29,12 @@ moon run --target js . -- --font-info ../../verification/assets/LiberationSans-R
 ```sh
 moon run --target js . -- ../../verification/fixtures/quote-classic.pdf ../../verification/fixtures/quote-wrong-unicode.pdf
 ```
+
+## 一份基线，多次比较
+
+```sh
+moon run --target js . -- --series ../../verification/fixtures/quote-classic.pdf ../../verification/fixtures/quote-compressed.pdf ../../verification/fixtures/quote-wrong-unicode.pdf ../../verification/fixtures/quote-encrypted.pdf
+moon run --target js . -- --pdf-fonts ../../verification/fixtures/quote-classic.pdf
+```
+
+第一条命令只准备一次基线，按顺序得到通过、回归和无法确认。进程返回最大的退出码 2。第二条命令输出两页共 224 次绘制的字体清单。清单覆盖范围和上游来源核对详见主文档。
