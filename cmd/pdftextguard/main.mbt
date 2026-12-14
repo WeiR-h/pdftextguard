@@ -44,7 +44,7 @@ extern "js" fn exit_status(code : Int32) -> Unit =
 
 ///|
 fn usage() -> String {
-  "PDFTextGuard v\{@guard.version}\nUsage: pdftextguard check <baseline.pdf> <candidate.pdf> [--json] [--align-by-position] [--markdown-report <path>]\n       pdftextguard font-info <font.ttf>\nUse --align-by-position to compare explicit mappings even if drawing order changed. The Markdown report must be a new file.\nExit: 0 pass, 1 regression, 2 inconclusive or input error."
+  "PDFTextGuard v\{@guard.version}\nUsage: pdftextguard check <baseline.pdf> <candidate.pdf> [--json] [--align-by-position] [--markdown-report <path>]\n       pdftextguard font-info <font.ttf>\n       pdftextguard pdf-fonts <document.pdf>\nUse --align-by-position to compare explicit mappings even if drawing order changed. The Markdown report must be a new file.\nExit: 0 pass, 1 regression, 2 inconclusive or input error."
 }
 
 ///|
@@ -131,6 +131,21 @@ fn main {
   }
   if args.length() == 1 && args[0] == "--version" {
     println("PDFTextGuard v\{@guard.version}")
+    return
+  }
+  if args[0] == "pdf-fonts" {
+    let report = if args.length() != 2 {
+      @guard.inventory_input_error("pdf-fonts expects exactly one PDF")
+    } else {
+      let file = read_file(args[1])
+      if file.error().is_empty() {
+        @guard.inspect_pdf_fonts(file.bytes())
+      } else {
+        @guard.inventory_input_error(file.error())
+      }
+    }
+    println(@json.to_json(report).stringify(indent=2))
+    exit_status(report.exit_code)
     return
   }
   if args[0] == "font-info" {

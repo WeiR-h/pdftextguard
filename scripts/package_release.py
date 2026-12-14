@@ -88,6 +88,7 @@ def main(root=ROOT):
             acceptance["toolVersion"] != version or acceptance["artifactSha256"] != digest or
             acceptance["cliChecks"] != proof["casesPassed"] or
             acceptance["fontCliChecks"] != proof["fontMetadataChecksPassed"] or
+            acceptance["inventoryChecks"] != proof["inventoryChecksPassed"] or
             acceptance["batchChecks"] != "passed"):
         raise ValueError("Build and verify the exact artifact before packaging.")
     for name, expected in independent["quote"]["inputSha256"].items():

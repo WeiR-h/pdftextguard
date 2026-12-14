@@ -3,6 +3,6 @@ version = "0.0.1"
 preferred_target = "js"
 
 import {
-  "WeiR-h/pdftextguard@0.1.3",
+  "WeiR-h/pdftextguard@0.1.4",
   "moonbitlang/x@0.5.6",
 }

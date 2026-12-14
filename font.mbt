@@ -21,6 +21,7 @@ priv struct FontData {
   file : ObjectRef?
   cmap_object : ObjectRef?
   cmap : CMap
+  program : Bytes
   ttf : TrueType
   cid_to_gid : Bytes?
   default_width : Double
@@ -153,10 +154,8 @@ fn Document::read_font(
     Some(raw) => raw
     None => raise Unsupported("TrueType font is not embedded")
   }
-  let ttf = parse_truetype(
-    self.decoded_stream(ttf_raw, 8 * 1024 * 1024),
-    self.outline_budget,
-  )
+  let program = self.decoded_stream(ttf_raw, 8 * 1024 * 1024)
+  let ttf = parse_truetype(program, self.outline_budget)
   let cid_to_gid = match field(descendant, b"CIDToGIDMap") {
     None => None
     Some(raw) =>
@@ -200,6 +199,7 @@ fn Document::read_font(
     file: self.reference(ttf_raw),
     cmap_object,
     cmap,
+    program,
     ttf,
     cid_to_gid,
     default_width,

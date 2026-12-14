@@ -16,6 +16,10 @@ pub fn input_error(String, String) -> Report
 
 pub fn inspect_font_metadata(Bytes) -> FontMetadata
 
+pub fn inspect_pdf_fonts(Bytes) -> FontInventory
+
+pub fn inventory_input_error(String) -> FontInventory
+
 pub let version : String
 
 // Errors
@@ -54,6 +58,33 @@ pub struct Diagnostic {
   cmap : CMapDiagnostic?
 }
 pub fn Diagnostic::to_json(Self) -> @json.Json
+
+#derive(@json.ToJson)
+pub struct EmbeddedFont {
+  font_file_object : ObjectRef
+  first_font_object : ObjectRef?
+  first_resource : String
+  first_family : String
+  decoded_bytes : Int32
+  sha256 : String
+  metadata_status : String
+  pages : Array[Int32]
+  mut draws : Int32
+}
+pub fn EmbeddedFont::to_json(Self) -> @json.Json
+
+#derive(@json.ToJson)
+pub struct FontInventory {
+  schema_version : Int32
+  tool_version : String
+  outcome : String
+  exit_code : Int32
+  pdf_sha256 : String?
+  page_count : Int32
+  fonts : Array[EmbeddedFont]
+  message : String?
+}
+pub fn FontInventory::to_json(Self) -> @json.Json
 
 #derive(@json.ToJson)
 pub struct FontMetadata {

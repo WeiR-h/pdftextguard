@@ -252,12 +252,39 @@ for (const [args, outcome] of [[['font-info', fixed], 'unsupported'],
   assert.equal(report.exit_code, 2);
 }
 
+const inventories = [
+  ['quote-classic', 224, [1, 2]], ['quote-compressed', 224, [1, 2]],
+  ['pdfkit-0.18.0-300', 300, [1]], ['subset-reordered', 300, [1]],
+  ['nested-form', 300, [1]],
+];
+for (const [name, draws, pages] of inventories) {
+  const path = input(name);
+  const result = run('pdf-fonts', path);
+  const report = JSON.parse(result.stdout);
+  assert.equal(result.status, 0, name);
+  assert.equal(report.outcome, 'complete');
+  assert.equal(report.pdf_sha256, createHash('sha256').update(readFileSync(path)).digest('hex'));
+  assert.equal(report.fonts.length, 1);
+  const [item] = report.fonts;
+  assert.equal(item.sha256, lock.embeddedPrograms[name + '.pdf']);
+  assert.equal(item.draws, draws);
+  assert.deepEqual(item.pages, pages);
+  assert.equal(item.metadata_status, 'unavailable');
+  assert.ok(item.font_file_object.number > 0);
+}
+for (const args of [[], [input('encrypted')], [input('pdfbox-hybrid-control')],
+  [input('qpdf-xref-columns-control')], [input('quote-encrypted')]]) {
+  const result = run('pdf-fonts', ...args);
+  assert.equal(result.status, 2);
+  assert.notEqual(JSON.parse(result.stdout).outcome, 'complete');
+}
 const result = {
   toolVersion: version,
   node: process.version,
   artifactSha256: createHash('sha256').update(readFileSync(binary)).digest('hex'),
   casesPassed: cases.length + 3,
   fontMetadataChecksPassed: 3,
+  inventoryChecksPassed: inventories.length + 5,
   cases: cases.map(({name, exit, report}) => ({
     name, exit, aligned: report.aligned_glyphs, compared: report.compared_glyphs,
     mismatches: report.mismatched_occurrences, diagnostic: report.diagnostics[0] || null,
@@ -265,4 +292,5 @@ const result = {
 };
 writeFileSync(join(__dirname, 'cli-results.json'), JSON.stringify(result, null, 2) + '\n');
 console.log('PASS: ' + result.casesPassed + ' command-line checks.');
+console.log('PASS: ' + result.inventoryChecksPassed + ' inventory checks.');
 console.log('PASS: ' + result.fontMetadataChecksPassed + ' font-info checks.');

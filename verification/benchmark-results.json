@@ -2,8 +2,8 @@
   "metric": "end-to-end CLI wall time including Node startup and input I/O",
   "repetitions": 9,
   "node": "v24.13.0",
-  "platform": "linux",
-  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "platform": "win32",
+  "cpu": "AMD Ryzen 7 5800H with Radeon Graphics         ",
   "workloads": [
     {
       "name": "one-page",
@@ -20,37 +20,37 @@
           "version": "v0.0.11",
           "binary_sha256": "12befbf8d0e03661d29c542553acbc48c0b1b82fbb8c3b98c4bcfb3b3774fd55",
           "samples_ms": [
-            150.19,
-            147.01,
-            149.5,
-            148.73,
-            148.83,
-            147.91,
-            146.66,
-            149.7,
-            147.91
+            502.39,
+            515.41,
+            493.9,
+            365.19,
+            337.02,
+            364.99,
+            392.61,
+            355.14,
+            378.13
           ],
-          "median_ms": 148.73,
-          "min_ms": 146.66,
-          "max_ms": 150.19
+          "median_ms": 378.13,
+          "min_ms": 337.02,
+          "max_ms": 515.41
         },
         {
-          "version": "v0.1.3",
-          "binary_sha256": "9449d12aeb959df4c75b4a7a85b2638866d1b527e022d24c8c7b976caa707363",
+          "version": "v0.1.4",
+          "binary_sha256": "c835c8ee326ca9cddea7770b0dec19da13bc1fbafc06360599a825cdd8f4adf3",
           "samples_ms": [
-            154.73,
-            154.53,
-            152.38,
-            153.93,
-            153.38,
-            153.86,
-            149.88,
-            151.47,
-            150.31
+            515.12,
+            479.75,
+            448.14,
+            331.45,
+            371,
+            392.67,
+            404,
+            363.96,
+            380.36
           ],
-          "median_ms": 153.38,
-          "min_ms": 149.88,
-          "max_ms": 154.73
+          "median_ms": 392.67,
+          "min_ms": 331.45,
+          "max_ms": 515.12
         }
       ]
     },
@@ -69,37 +69,37 @@
           "version": "v0.0.11",
           "binary_sha256": "12befbf8d0e03661d29c542553acbc48c0b1b82fbb8c3b98c4bcfb3b3774fd55",
           "samples_ms": [
-            264.19,
-            264.69,
-            268.46,
-            259.39,
-            265.9,
-            269.12,
-            270.96,
-            269.21,
-            264.91
+            517.22,
+            561.72,
+            564.07,
+            523.83,
+            511.94,
+            548.14,
+            536.09,
+            512.59,
+            491.53
           ],
-          "median_ms": 265.9,
-          "min_ms": 259.39,
-          "max_ms": 270.96
+          "median_ms": 523.83,
+          "min_ms": 491.53,
+          "max_ms": 564.07
         },
         {
-          "version": "v0.1.3",
-          "binary_sha256": "9449d12aeb959df4c75b4a7a85b2638866d1b527e022d24c8c7b976caa707363",
+          "version": "v0.1.4",
+          "binary_sha256": "c835c8ee326ca9cddea7770b0dec19da13bc1fbafc06360599a825cdd8f4adf3",
           "samples_ms": [
-            270.38,
-            274.28,
-            269.92,
-            265.59,
-            265.45,
-            263.68,
-            266.12,
-            271.05,
-            268.32
+            516.95,
+            577.51,
+            538.93,
+            561.99,
+            578.02,
+            502.49,
+            532.06,
+            543.74,
+            517.38
           ],
-          "median_ms": 268.32,
-          "min_ms": 263.68,
-          "max_ms": 274.28
+          "median_ms": 538.93,
+          "min_ms": 502.49,
+          "max_ms": 578.02
         }
       ]
     }

@@ -97,6 +97,7 @@ def verify(moon, offline):
         "mooncVersion": MOONC_VERSION,
         "cliChecks": cli["casesPassed"],
         "fontCliChecks": cli["fontMetadataChecksPassed"],
+        "inventoryChecks": cli["inventoryChecksPassed"],
         "moonbitTests": "passed",
         "markdownChecks": "passed",
         "pageResultsChecks": "passed",

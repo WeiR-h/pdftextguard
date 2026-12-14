@@ -81,6 +81,13 @@ def verify_contents(names, read, expected_lock=None):
     if quote_font != quote["font"] or digest(checked[quote["licenseFile"]]) != quote_font["licenseSha256"]:
         raise ValueError("The quote font or its upstream license differs from its provenance.")
 
+    programs = lock["embeddedPrograms"]
+    excluded = {"quote-encrypted.pdf", "encrypted.pdf", "pdfbox-hybrid-control.pdf",
+                "qpdf-xref-columns-control.pdf"}
+    if set(programs) != {PurePosixPath(name).name for name in pdfs} - excluded:
+        raise ValueError("Embedded font index does not cover the reviewed PDF set.")
+    if any(len(h) != 64 or any(c not in "0123456789abcdef" for c in h) for h in programs.values()):
+        raise ValueError("Invalid decoded font fingerprint.")
     combined = checked[legacy["combinedLicense"]]
     gpl = checked[legacy["gplText"]]
     exception = checked[legacy["exceptionText"]]

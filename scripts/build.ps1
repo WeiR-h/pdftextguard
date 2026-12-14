@@ -30,6 +30,8 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Release asset license inventory failed.' }
         & $Python (Join-Path $PSScriptRoot 'license_audit_test.py')
         if ($LASTEXITCODE -ne 0) { throw 'License regression tests failed.' }
+        & $Python (Join-Path $PSScriptRoot 'font_origin_test.py')
+        if ($LASTEXITCODE -ne 0) { throw 'Fixture origin checks failed.' }
     }
     $helper = Join-Path $PSScriptRoot 'pin-mooncakes.py'
     if ($Offline) { & $Python $helper --offline } else { & $Python $helper }
