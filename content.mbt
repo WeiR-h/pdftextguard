@@ -32,6 +32,8 @@ priv struct TextTrace {
   operator_offset : Int32
   string_offset : Int32
   font : Font
+  actual : ActualText?
+  length : Int32
   cmap_valid : Bool
   form_path : Array[FormCall]?
 }
@@ -66,6 +68,7 @@ fn GlyphUse::site(self : GlyphUse) -> UseSite {
     origin_y: self.source_origin.map(p => p.1).unwrap_or(self.pose.y),
     display_origin_x: self.source_origin.map(_ => self.pose.x),
     display_origin_y: self.source_origin.map(_ => self.pose.y),
+    actual_text: trace.actual,
     unicode: self.glyph.mapping.map(m => unicode_labels(m.scalars)),
     rule: self.glyph.mapping.map(m => m.rule),
     form_path: trace.form_path,
@@ -78,6 +81,7 @@ priv struct PageScan {
   diagnostics : Array[Diagnostic]
   bounds : Array[Double]
   page_unit : Double
+  mut has_actual : Bool
   mut blocked : Bool
   mut syntax_error : Bool
 }
@@ -96,6 +100,7 @@ priv struct ContentScan {
   mut text : Matrix
   mut line : Matrix
   mut marked_depth : Int32
+  mut replacement : Replacement?
   mut stream : ObjectRef?
   mut stream_index : Int32
   mut decoded_offset : Int32?
@@ -270,6 +275,8 @@ fn ContentScan::show_string(
     operator_offset: op_at,
     string_offset: token.start,
     font,
+    length: data.length(),
+    actual: self.replacement.map(r => r.text),
     cmap_valid: font.data.cmap.issues.is_empty(),
     form_path: self.form_trace(),
   }
@@ -402,9 +409,8 @@ fn ContentScan::check_marks(
       DictOpen if args[args.length() - 1].kind is DictClose =>
         for t in args {
           if t.kind is Name(n) && n == b"ActualText" {
-            raise Unsupported(
-              "marked-content ActualText can override font mappings",
-            )
+            self.begin_actual(op, args)
+            break
           }
         }
       _ => raise Unsupported("unhandled marked-content properties")
@@ -424,6 +430,27 @@ fn ContentScan::operator(
   op_at : Int32,
   args : Array[Token],
 ) -> Unit raise GuardError {
+  if self.replacement is Some(_) {
+    match op {
+      "BMC"
+      | "BDC"
+      | "DP"
+      | "MP"
+      | "Do"
+      | "BI"
+      | "sh"
+      | "S"
+      | "s"
+      | "f"
+      | "F"
+      | "f*"
+      | "B"
+      | "B*"
+      | "b"
+      | "b*" => raise Unsupported("nested or non-text ActualText content")
+      _ => ()
+    }
+  }
   match op {
     "q" => {
       arg_count(op, args, 0)
@@ -529,6 +556,7 @@ fn ContentScan::operator(
       if self.marked_depth == 0 {
         raise Invalid("unbalanced marked-content end")
       }
+      self.end_actual()
       self.marked_depth -= 1
     }
     "gs" => {
@@ -648,6 +676,9 @@ fn ContentScan::read_stream(
         }
       }
     }
+  }
+  if self.replacement is Some(_) {
+    raise Unsupported("unclosed ActualText at content stream boundary")
   }
   if !args.is_empty() || !nest.is_empty() {
     raise Unsupported("content operand is incomplete at the stream boundary")

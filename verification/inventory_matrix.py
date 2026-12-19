@@ -16,7 +16,7 @@ BLOCKED = {
     "inherited-cmap.pdf": "document scan incomplete",
     "invalid-rotate.pdf": "page Rotate must be an integer multiple of 90 (found 45)",
     "invalid-unit.pdf": "UserUnit must be positive",
-    "marked-actualtext.pdf": "marked-content ActualText can override font mappings",
+    "marked-actualtext.pdf": "ActualText spans multiple drawing strings",
     "nested-form-missing-resource.pdf": "missing /Font in PDF dictionary",
     "recursive-form.pdf": "recursive Form XObject invocation",
     "pdfbox-hybrid-control.pdf": "incremental PDF or hybrid cross-reference data",

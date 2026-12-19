@@ -69,6 +69,11 @@ fn print_site(label : String, site : @guard.UseSite) -> Unit {
   println(
     "  \{label}: page \{site.page}, \{site.operator} @\{site.operator_offset} in \{ref_label(site.content_object)}, font \{ref_label(site.font_object)}, cmap \{ref_label(site.cmap_object)}, <\{site.code}> GID \{site.gid} -> \{unicode} (\{rule})",
   )
+  if site.actual_text is Some(text) {
+    println(
+      "    ActualText bytes [\{text.decoded_offset}, \{text.decoded_end}) -> \{@json.to_json(text.unicode).stringify()}",
+    )
+  }
   if site.form_path is Some(path) {
     for call in path {
       println(
@@ -84,7 +89,7 @@ fn emit(report : @guard.Report, json : Bool) -> Unit {
     println(@json.to_json(report).stringify(indent=2))
   } else {
     println(
-      "\{report.outcome.to_upper()} | \{report.aligned_glyphs} aligned | \{report.compared_glyphs} checked | \{report.mismatched_occurrences} mapping changes",
+      "\{report.outcome.to_upper()} | \{report.aligned_glyphs} aligned | \{report.compared_glyphs} checked | \{report.mismatched_occurrences} changed occurrences",
     )
     if report.position_aligned_pages > 0 {
       println(
@@ -150,7 +155,9 @@ fn main {
   }
   if args[0] == "font-info" {
     let report = if args.length() != 2 {
-      @guard.font_metadata_input_error("font-info expects exactly one font file")
+      @guard.font_metadata_input_error(
+        "font-info expects exactly one font file",
+      )
     } else {
       let file = read_file(args[1])
       if file.error().is_empty() {
@@ -194,7 +201,11 @@ fn main {
   }
   let baseline = read_file(args[1])
   if !baseline.error().is_empty() {
-    finish(@guard.input_error("baseline", baseline.error()), output_json, markdown)
+    finish(
+      @guard.input_error("baseline", baseline.error()),
+      output_json,
+      markdown,
+    )
     return
   }
   let candidate = read_file(args[2])

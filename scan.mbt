@@ -47,6 +47,7 @@ fn scan_page(
     bounds: frame.bounds,
     page_unit: frame.unit,
     glyphs: [],
+    has_actual: false,
     diagnostics: [],
     blocked: false,
     syntax_error: false,
@@ -74,6 +75,7 @@ fn scan_page(
     text: identity,
     line: identity,
     marked_depth: 0,
+    replacement: None,
     stream: None,
     stream_index: 0,
     decoded_offset: None,
@@ -147,6 +149,7 @@ fn scan_document(bytes : Bytes, side : String) -> DocumentScan {
             bounds: [],
             page_unit: 1,
             glyphs: [],
+            has_actual: false,
             blocked: true,
             syntax_error: false,
             diagnostics: [

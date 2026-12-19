@@ -1,20 +1,20 @@
 {
-  "toolVersion": "0.2.2",
-  "artifactSha256": "a91e7acd3ce7e80fc9ab68179f55f9fec70d153b9e70fba3898e7b4f210f3748",
+  "toolVersion": "0.2.3",
+  "artifactSha256": "f81f7a8f51cc27e2f99f8f17ea5b18d0d2978a4d19f24dd4522a48c6e23b0006",
   "moonVersion": "0.1.20261126",
   "mooncVersion": "v1.0.0-rc1+3c0520448",
   "cliChecks": 56,
   "fontCliChecks": 3,
   "inventoryChecks": 12,
   "inventoryMatrix": {
-    "toolVersion": "0.2.2",
+    "toolVersion": "0.2.3",
     "matched": 40,
     "inconclusive": {
       "encrypted.pdf": "encrypted PDF",
       "inherited-cmap.pdf": "document scan incomplete",
       "invalid-rotate.pdf": "page Rotate must be an integer multiple of 90 (found 45)",
       "invalid-unit.pdf": "UserUnit must be positive",
-      "marked-actualtext.pdf": "marked-content ActualText can override font mappings",
+      "marked-actualtext.pdf": "ActualText spans multiple drawing strings",
       "nested-form-missing-resource.pdf": "missing /Font in PDF dictionary",
       "pdfbox-hybrid-control.pdf": "incremental PDF or hybrid cross-reference data",
       "pdfbox-incremental-control.pdf": "incremental PDF or hybrid cross-reference data",
@@ -27,6 +27,120 @@
     }
   },
   "invoiceEvidence": {
+    "guard": {
+      "same": 0,
+      "changed": 1,
+      "unmarked": 2,
+      "twoCausesOneOccurrence": 1,
+      "diagnostic": {
+        "code": "actual_text_changed",
+        "side": "both",
+        "message": "the same painted span declares different ActualText",
+        "page": 1,
+        "baseline": {
+          "page": 1,
+          "content_object": {
+            "number": 5,
+            "generation": 0
+          },
+          "stream_index": 0,
+          "operator": "TJ",
+          "operator_offset": 228,
+          "string_offset": 218,
+          "byte_index": 0,
+          "font_resource": "/F2",
+          "font_object": {
+            "number": 8,
+            "generation": 0
+          },
+          "descendant_object": {
+            "number": 16,
+            "generation": 0
+          },
+          "font_file_object": {
+            "number": 14,
+            "generation": 0
+          },
+          "cmap_object": {
+            "number": 17,
+            "generation": 0
+          },
+          "code": "0007",
+          "cid": 7,
+          "gid": 7,
+          "origin_x": 130.695313,
+          "origin_y": 705.515625,
+          "actual_text": {
+            "unicode": [
+              "U+0036"
+            ],
+            "decoded_offset": 140,
+            "decoded_end": 143
+          },
+          "unicode": [
+            "U+0036"
+          ],
+          "rule": {
+            "operator": "bfrange",
+            "decoded_offset": 258,
+            "decoded_end": 329,
+            "value_offset": 322,
+            "range_index": 7
+          }
+        },
+        "candidate": {
+          "page": 1,
+          "content_object": {
+            "number": 5,
+            "generation": 0
+          },
+          "stream_index": 0,
+          "operator": "TJ",
+          "operator_offset": 228,
+          "string_offset": 218,
+          "byte_index": 0,
+          "font_resource": "/F2",
+          "font_object": {
+            "number": 8,
+            "generation": 0
+          },
+          "descendant_object": {
+            "number": 16,
+            "generation": 0
+          },
+          "font_file_object": {
+            "number": 14,
+            "generation": 0
+          },
+          "cmap_object": {
+            "number": 17,
+            "generation": 0
+          },
+          "code": "0007",
+          "cid": 7,
+          "gid": 7,
+          "origin_x": 130.695313,
+          "origin_y": 705.515625,
+          "actual_text": {
+            "unicode": [
+              "U+0038"
+            ],
+            "decoded_offset": 140,
+            "decoded_end": 143
+          },
+          "unicode": [
+            "U+0036"
+          ],
+          "rule": {
+            "operator": "bfrange",
+            "decoded_offset": 258,
+            "decoded_end": 329,
+            "value_offset": 322,
+            "range_index": 7
+          }
+        }
+      }
+    },
     "pdfkit": "0.18.0",
     "pypdf": "6.21.4",
     "pypdfium2": "5.13.0",
@@ -88,17 +202,18 @@
     "verification/install_action_test.py": "20c9b7ec96fdb31f0649dfe4049acdabb266944c996297c9892c8f99f68c9976",
     "verification/suite.cjs": "14c49ddfd1a5be798d21918b45b9d5b2a8ef10886740bd97151c3ca8db0c060a",
     "verification/suite_test.cjs": "3f5fcd79899c4d7349de10afcd9452bf482f61e2de40d9ce515886965c7c75b2",
-    "verification/page_results_test.py": "8e20d4dbd903a3014a7be4b9d432cd96c1ab70646d1e50c16fb8f3e562888d9e",
+    "verification/page_results_test.py": "28bff5fbe96c4eaf779cc2ca5ec75ecd09f9d9a6d925a7cdf49f854aa2221b8c",
     "verification/mixed_exports_test.py": "6bda38ef0253498256415814c533d15651863d3d710244cdb850e07ec991232a",
     "verification/font_matrix.py": "afb0feff069563140703b000016d381989e084b15ba5481a0420578e1295182d",
-    "verification/inventory_matrix.py": "7a14d8f96e033fa693ec679e6929cdae4e4dfc929c1efa6524c9ac1036bf4647",
+    "verification/inventory_matrix.py": "37c03d9f81b94ef2e9b18f98508af2daa5fe651787ce68f2adb344396df178b4",
     "verification/invoices.cjs": "83828be95f2c925c66fb866ddbdb22e3b76d8ed69f10b6f5e77d0cbeaf95300a",
-    "verification/invoice_demo.py": "048d6926a0a4c20a35b254734b26fc42d26894567d53397de4e4af450137e129",
+    "verification/invoice_demo.py": "8f917be6ba78f561e167e9ae56e5a8867d33091534aabfeffa6329121ab96e29",
+    "verification/actual_text_test.py": "3a349931b23b38602405f5fcb7dc83f9692a240b44d61a11781fc3d0de7c0543",
     "verification/pdfkit/package.json": "e592ce70e5409cce98e040f5fb45849196e97dc94361c4a728c9d78fb1c09e3e",
     "verification/pdfkit/package-lock.json": "0dc04d6af63f409cc3cda44e0c8c2fd726736e3b9e56e6b241bff0ddaa78e03f",
     "verification/requirements.txt": "77e3a558b45607a1ba261ed7f8db5299454d6fe5b56fcf620ffb6b3b252fe4db",
     "scripts/verify_release.py": "db964b1a3ea48d580b984bbe8df4c47495b41b5f648f64f82bed8d4bcfda0aba",
-    "scripts/package_release.py": "a10da95759c59fa84466f88e2291eb9114c758766b81da56063a74e7e4995652",
+    "scripts/package_release.py": "692d3cd93fcfa9e8e6540ac9b189d2c62c6bd848b10a58d3863288cae149b4e3",
     "scripts/check_distributions.py": "f334e0c0028006ed8bd5eee520261b9a97ce739011d33923fbf348777351376b",
     "scripts/upstream_check.py": "a3cc478ed968b53c62e45b1c4c24a2c94c273ca9c845a36d0eb45d5ca94e1e6d",
     "scripts/font_origin.py": "84166a2ac0f718de6d419b5184a843709b8ccb84e0d7e91bef45891d0a6d3a3d",

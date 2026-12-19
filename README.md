@@ -1,15 +1,21 @@
-# PDFTextGuard v0.2.2
+# PDFTextGuard v0.2.3
 
 在 CI 中比较同一源文档的两次 PDF 导出。页面看起来一样时，复制或搜索的文字仍可能变化。PDFTextGuard 对齐两版实际绘制的字形，比较对应的 ToUnicode 映射，并报告页码、字体对象及具体 CMap 规则。
 
 评审一页纸汇总本版下载、真实导出对照、错误定位和 MoonBit 复跑步骤。[评审一页纸](REVIEW.md)
 
-## v0.2.2 评审入口
+## v0.2.3 评审入口
 
 - **看一次真实回归**。解压运行包，执行 `node verification/demo.cjs`。应看到换子集通过、PDFKit 范围数错误和加密输入无法确认。
 - **查一次字体来源**。运行 `python scripts/font_origin.py verification/fixtures/quote-classic.pdf`。核对 224 次绘制、解压后的字体流 SHA-256 及上游 TTF 与许可的独立指纹。
-- **从 MoonBit 接入**。使用 [独立工程](examples/moonbit-consumer/README.md) 安装 Mooncakes 0.2.2，复用基线检查多个候选。
+- **从 MoonBit 接入**。使用 [独立工程](examples/moonbit-consumer/README.md) 安装 Mooncakes 0.2.3，复用基线检查多个候选。
 - **复核分发内容**。按下文的双包检查命令，把两个公开 ZIP 与本版源码逐项比较。[独立复核回执](verification/reference-results.json) · [发布验证记录](verification/acceptance-results.json)
+
+## 默认检查 ActualText
+
+检查器比较两份文件中可唯一对齐的单层内联 /Span。每段限同一页面内容流、单个绘制字符串、唯一的 /ActualText 属性。支持 1 至 256 字节的可打印 ASCII 和带 BOM 的 UTF-16BE 字符串。命名属性、表单内替换、跨流、嵌套、多绘制段、只有一侧带标记和未知编码均保守返回 2。这里检查的是内容流声明，未覆盖完整的结构树或阅读顺序。
+
+变化时，actual_text_changed 的两侧 actual_text 字段给出 Unicode 码点和解压后字符串的半开字节区间，含定界符。ToUnicode 证据保留在原字段。每次替代文字变化按该段首个字形计一次，如同一位置的映射也改变，显示两项原因且只计一次。任一页无法确认时保留其他页证据，整份文档返回 2。
 
 ## 发票编号的替代文字
 
@@ -25,23 +31,23 @@ python verification/invoice_demo.py
 
 ## 两分钟试用
 
-下载并解压 v0.2.2 演示包，在解压目录运行 `node verification/demo.cjs`。三组样本依次展示正常换子集、真实 PDFKit 回归和范围外输入。[演示包](https://github.com/WeiR-h/pdftextguard/releases/download/v0.2.2/PDFTextGuard-v0.2.2.zip) · [SHA-256](https://github.com/WeiR-h/pdftextguard/releases/download/v0.2.2/SHA256SUMS)
+下载并解压 v0.2.3 演示包，在解压目录运行 `node verification/demo.cjs`。三组样本依次展示正常换子集、真实 PDFKit 回归和范围外输入。[演示包](https://github.com/WeiR-h/pdftextguard/releases/download/v0.2.3/PDFTextGuard-v0.2.3.zip) · [SHA-256](https://github.com/WeiR-h/pdftextguard/releases/download/v0.2.3/SHA256SUMS)
 
 在本目录运行。已构建的命令只需 Node.js 22.3 或更新版本，本机验证使用 Node.js 24.13.0。
 
 运行 `node verification/quote_demo.cjs` 复跑两页中英报价单。正常压缩导出通过。受控样本使第 2 页的“合计”被提取为“台计”，同时保持两页像素相同。加密对照返回无法确认。[观看报价单字幕演示](https://github.com/WeiR-h/pdftextguard/releases/download/v0.2.0/PDFTextGuard-v0.2.0-demo.mp4)。[样本生成和许可](verification/pdfbox/README.md)
 
 ```sh
-node dist/pdftextguard-v0.2.2.cjs --version
+node dist/pdftextguard-v0.2.3.cjs --version
 
 # 同一内容用不同字体子集绘制。预期 0，300 个字形成功对齐。
-node dist/pdftextguard-v0.2.2.cjs check verification/fixtures/pdfkit-0.18.0-300.pdf verification/fixtures/subset-reordered.pdf
+node dist/pdftextguard-v0.2.3.cjs check verification/fixtures/pdfkit-0.18.0-300.pdf verification/fixtures/subset-reordered.pdf
 
 # 文件仍能正常显示，但首个字符的复制结果从 ! 变成 Z。预期 1。
-node dist/pdftextguard-v0.2.2.cjs check verification/fixtures/pdfkit-0.18.0-300.pdf verification/fixtures/wrong-unicode.pdf --json
+node dist/pdftextguard-v0.2.3.cjs check verification/fixtures/pdfkit-0.18.0-300.pdf verification/fixtures/wrong-unicode.pdf --json
 
 # 已确认只有绘制顺序变化时，按唯一位置检查映射。这个例子仍会报告一处回归。
-node dist/pdftextguard-v0.2.2.cjs check verification/fixtures/pdfkit-0.18.0-300.pdf verification/fixtures/draws-reordered-wrong.pdf --json --align-by-position
+node dist/pdftextguard-v0.2.3.cjs check verification/fixtures/pdfkit-0.18.0-300.pdf verification/fixtures/draws-reordered-wrong.pdf --json --align-by-position
 ```
 
 CLI 在本地离线比较两份 PDF。MoonBit 提供 `check(baseline : Bytes, candidate : Bytes) -> Report` 和 `check_by_position`。默认要求绘制顺序一致。选择 `--align-by-position` 后，只在所有字形均能按形状和位置唯一配对时继续。JSON 的 `position_aligned_pages` 记录用这种方法重新配对的页数。
@@ -59,14 +65,14 @@ CLI 在本地离线比较两份 PDF。MoonBit 提供 `check(baseline : Bytes, ca
 映射诊断的 `baseline` 和 `candidate` 分别给出页码、绘制操作、码值、CID、GID、字体与 CMap 对象，以及 Unicode 标量和规则位置。对象带编号和代数。`rule.decoded_offset` 至 `rule.decoded_end` 为解压后 CMap 流的半开字节范围。`value_offset` 进一步指向具体值。嵌套表单用 `form_path` 给出每一层 `Do` 的资源名、对象和偏移。`origin_x/y` 保留原 PDF 页坐标，`display_origin_x/y` 在发生归一化时另报相对有效裁切区域左下角的显示坐标。页码从 1 开始，偏移和数组索引从 0 开始。
 
 ```sh
-node dist/pdftextguard-v0.2.2.cjs check baseline.pdf candidate.pdf --json --markdown-report "核对报告.md"
+node dist/pdftextguard-v0.2.3.cjs check baseline.pdf candidate.pdf --json --markdown-report "核对报告.md"
 ```
 
 这条命令同时输出 JSON 和 Markdown。Markdown 记录实际读入文件的 SHA-256，以及页码、字体和 ToUnicode 对象、解码后规则字节范围、两版 Unicode 值或无法确认的原因。目标应是所在目录已经存在的新文件。目标已存在或写入失败时，输出侧别为 `report` 的 `input_error` 并返回 `2`。
 
 ## 接入 PDF 导出 CI
 
-把门禁步骤接在你的两版导出之后。使用 `WeiR-h/pdftextguard@v0.2.2` 并传入 `baseline` 和 `candidate`。Action 校验同版本发布包的 SHA-256，然后在运行器上比较两份本地文件。它提供 `report-path`、`outcome` 和 `exit-code`。设置 `markdown-report: 'true'` 后，也提供 `markdown-path`。退出码 `1` 或 `2` 会阻断任务，模板仍会上传已生成的报告。[GitHub Actions 模板](examples/pdf-export-gate.yml)
+把门禁步骤接在你的两版导出之后。使用 `WeiR-h/pdftextguard@v0.2.3` 并传入 `baseline` 和 `candidate`。Action 校验同版本发布包的 SHA-256，然后在运行器上比较两份本地文件。它提供 `report-path`、`outcome` 和 `exit-code`。设置 `markdown-report: 'true'` 后，也提供 `markdown-path`。退出码 `1` 或 `2` 会阻断任务，模板仍会上传已生成的报告。[GitHub Actions 模板](examples/pdf-export-gate.yml)
 
 ## 批量检查 PDF 导出
 
@@ -97,7 +103,7 @@ node verification/suite.cjs examples/quote-pairs.json suite-reports --markdown
 - MoonBit 经 pdflite 读取传统交叉引用、页面树和对象，逐流追踪 `Tj`、`TJ` 及两种引号绘制操作。单次保存的文档还支持未压缩或单层 `FlateDecode` 的交叉引用流和对象流。交叉引用流支持 QPDF 12.4.1 写出的 `Predictor 12`（PNG Up），要求列宽等于索引项宽度，且每行长度和过滤器类型均符合声明。支持继承资源和多条内容流，流边界应落在完整操作之间。
 - 用字按页面位置、字形轮廓与度量配对。支持嵌套 Form XObject 的局部资源和矩阵，以及 90°、180° 和 270° 等合法页面旋转。轮廓解析保留曲线控制点和复合字形结构，跳过字形编号和 hint 指令。对象号、字体资源别名、子集名前缀及 ToUnicode 值不参与对齐。比较采用约 0.01 点的数值容差，重叠或无法唯一配对的字形返回无法确认。
 - 严格读取 `codespacerange`、`bfchar` 和 `bfrange` 两种形式，检查声明数量、重复映射及 UTF-16BE 序列。合法的未用字映射变化不会报回归。语法错误另行报告。Unicode 值按原始标量比较，保留连字的多标量映射及补充平面字符。
-- 超出覆盖时按退出码 `2` 处理。典型情况包括加密、增量保存、混合交叉引用、带预测器的对象流、采用其他预测器的交叉引用流、批注或交互表单、循环或外部 Form、软蒙版、内联图像、`ActualText`、自定义编码、简单字体、CFF、垂排以及不可对齐的排版变化。为避免阅读器差异，两版的 `UserUnit` 必须一致。上限包括每份 32 MiB、50,000 个对象、128 页和 100,000 次文本绘制。
+- 超出覆盖时按退出码 `2` 处理。典型情况包括加密、增量保存、混合交叉引用、带预测器的对象流、采用其他预测器的交叉引用流、批注或交互表单、循环或外部 Form、软蒙版、内联图像、无法可靠配对的替代文字、自定义编码、简单字体、CFF、垂排以及不可对齐的排版变化。为避免阅读器差异，两版的 `UserUnit` 必须一致。上限包括每份 32 MiB、50,000 个对象、128 页和 100,000 次文本绘制。
 
 检查范围是文字绘制操作和显式映射。整页渲染、裁切后的可见性、阅读顺序、可访问性和作者原意需要各自的验证。PDFium 仅用作独立验证，命令运行时不需要安装 PDFium。几何规则参考 [ISO 32000-1 §7.7.3、§8.10](https://opensource.adobe.com/dc-acrobat-sdk-docs/standards/pdfstandards/pdf/PDF32000_2008.pdf)。
 
@@ -123,10 +129,10 @@ node verification/suite.cjs examples/quote-pairs.json suite-reports --markdown
 在你的 MoonBit 项目中添加本版模块，使用 JavaScript 后端运行。
 
 ```sh
-moon add WeiR-h/pdftextguard@0.2.2
+moon add WeiR-h/pdftextguard@0.2.3
 ```
 
-在 MoonBit 中直接调用 `check` 即可获取结构化报告。独立示例从 Mooncakes 安装本版，并用七组 PDF 展示三种返回结果，再读取实际随附字体的元数据、两份字体清单和一组四次复用基线的对照报告。[可运行的 MoonBit 示例](examples/moonbit-consumer/README.md) · [Mooncakes API 文档](https://mooncakes.io/docs/WeiR-h/pdftextguard@0.2.2/)
+在 MoonBit 中直接调用 `check` 即可获取结构化报告。独立示例从 Mooncakes 安装本版，并用七组 PDF 展示三种返回结果，再读取实际随附字体的元数据、两份字体清单和一组四次复用基线的对照报告。[可运行的 MoonBit 示例](examples/moonbit-consumer/README.md) · [Mooncakes API 文档](https://mooncakes.io/docs/WeiR-h/pdftextguard@0.2.3/)
 
 `moon package` 生成的本地源包也可用 `verification/moonbit_consumer_test.py --package` 在临时工程验证，与同版 CLI 核对 14 份报告，涵盖七组 PDF、一个 TTF、两份清单及四次复用基线的比较。公开安装验收用同一脚本的 `--registry` 模式。
 
@@ -153,7 +159,7 @@ let second = prepared.check(export_b, align_by_position=true)
 ## 追踪 PDF 中实际绘制的字体
 
 ```sh
-node dist/pdftextguard-v0.2.2.cjs pdf-fonts verification/fixtures/quote-classic.pdf
+node dist/pdftextguard-v0.2.3.cjs pdf-fonts verification/fixtures/quote-classic.pdf
 python scripts/font_origin.py verification/fixtures/quote-classic.pdf
 ```
 
@@ -169,10 +175,10 @@ python scripts/font_origin.py verification/fixtures/quote-classic.pdf
 
 ## 双平台发行核对
 
-在 v0.2.2 源码根目录运行，使用 Python 3.12。下载 [GitHub 运行包](https://github.com/WeiR-h/pdftextguard/releases/download/v0.2.2/PDFTextGuard-v0.2.2.zip) 和 [Mooncakes 源包](https://download.mooncakes.io/user/WeiR-h/pdftextguard/0.2.2.zip) 至仓库外的同一目录。以下示例假定两个压缩包位于当前目录的上一级。
+在 v0.2.3 源码根目录运行，使用 Python 3.12。下载 [GitHub 运行包](https://github.com/WeiR-h/pdftextguard/releases/download/v0.2.3/PDFTextGuard-v0.2.3.zip) 和 [Mooncakes 源包](https://download.mooncakes.io/user/WeiR-h/pdftextguard/0.2.3.zip) 至仓库外的同一目录。以下示例假定两个压缩包位于当前目录的上一级。
 
 ```sh
-python scripts/check_distributions.py ../PDFTextGuard-v0.2.2.zip ../0.2.2.zip
+python scripts/check_distributions.py ../PDFTextGuard-v0.2.3.zip ../0.2.3.zip
 python scripts/upstream_check.py
 python -m pip install -r verification/requirements.txt
 python verification/font_matrix.py
@@ -185,8 +191,8 @@ python verification/font_matrix.py
 检查随附的实际 TrueType 文件，读取版本、家族、版权、许可描述和许可 URL 等名称表记录。
 
 ```sh
-node ./dist/pdftextguard-v0.2.2.cjs font-info verification/assets/LiberationSans-Regular.ttf
-python scripts/license_audit.py --metadata dist/pdftextguard-v0.2.2.cjs
+node ./dist/pdftextguard-v0.2.3.cjs font-info verification/assets/LiberationSans-Regular.ttf
+python scripts/license_audit.py --metadata dist/pdftextguard-v0.2.3.cjs
 ```
 
 第一条命令输出 JSON，`name_id` 对应 TrueType 名称表 ID，保留平台、编码、语言和原始值。只要能读取相关 Unicode 记录就返回 0，缺失、损坏或不支持的输入返回 2。库 API 为 `inspect_font_metadata(Bytes)`。名称表中的原始声明须和对应上游许可共同核对。

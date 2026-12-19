@@ -52,7 +52,8 @@ def verify():
             if (row["actualText"] != ([] if name == "unmarked" else [expected])
                     or row["pdfium"] != "INV-202" + expected or row["pypdf"] != "INV-2026"):
                 raise ValueError(f"Unexpected extraction for {name}: {row}")
-        return {"pdfkit": "0.18.0", "pypdf": version("pypdf"), "pypdfium2": version("pypdfium2"),
+        from actual_text_test import verify_invoice
+        return {"guard": verify_invoice(files), "pdfkit": "0.18.0", "pypdf": version("pypdf"), "pypdfium2": version("pypdfium2"),
                 "exports": rows}
 
 

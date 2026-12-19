@@ -79,19 +79,62 @@ fn compare_page(
     findings.position_aligned_pages += 1
   }
   findings.aligned += baseline.glyphs.length()
+  let marked = baseline.has_actual || candidate.has_actual
+  if marked {
+    // Verify all boundaries before reporting changes. Even a position match
+    // must preserve the order of glyphs within each replacement string.
+    for i, old in baseline.glyphs {
+      let j = match alignment {
+        DrawingOrder => i
+        UniquePositions(indices) => indices[i]
+      }
+      let current = candidate.glyphs[j]
+      if !paired_actual(old, current) {
+        let d = note(
+          "unaligned_actual_text",
+          "both",
+          "ActualText spans cannot be paired uniquely",
+          page~,
+        )
+        findings.block({
+          ..d,
+          baseline: Some(old.site()),
+          candidate: Some(current.site()),
+        })
+        return
+      }
+    }
+  }
   for i, old in baseline.glyphs {
     let j = match alignment {
       DrawingOrder => i
       UniquePositions(indices) => indices[i]
     }
     let current = candidate.glyphs[j]
+    let replaced = marked && actual_changed(old, current)
+    if replaced {
+      findings.changed += 1
+      let d = note(
+        "actual_text_changed",
+        "both",
+        "the same painted span declares different ActualText",
+        page~,
+      )
+      findings.add({
+        ..d,
+        baseline: Some(old.site()),
+        candidate: Some(current.site()),
+      })
+    }
     if old.trace.cmap_valid && current.trace.cmap_valid {
       match (old.glyph.mapping, current.glyph.mapping) {
         (Some(previous), Some(current_mapping)) if previous.scalars ==
           current_mapping.scalars => findings.compared += 1
         (Some(_), _) => {
           findings.compared += 1
-          findings.changed += 1
+          if !replaced {
+            findings.changed += 1
+          }
           let missing = current.glyph.mapping is None
           let code = if missing { "mapping_missing" } else { "mapping_changed" }
           if findings.entries.length() >= 80 {
@@ -183,7 +226,9 @@ fn compare_scans(
     for index, page in old.pages {
       pages.push({
         codes: [],
-        blocked: page.blocked || page.syntax_error || current.pages[index].blocked,
+        blocked: page.blocked ||
+        page.syntax_error ||
+        current.pages[index].blocked,
       })
     }
   }

@@ -1,5 +1,5 @@
 ///|
-pub let version : String = "0.2.2"
+pub let version : String = "0.2.3"
 
 ///|
 #derive(@json.ToJson)
@@ -45,6 +45,7 @@ pub struct UseSite {
   origin_y : Double
   display_origin_x : Double?
   display_origin_y : Double?
+  actual_text : ActualText?
   unicode : Array[String]?
   rule : CMapSpan?
   form_path : Array[FormCall]?

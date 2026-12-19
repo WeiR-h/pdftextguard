@@ -28,6 +28,14 @@ pub let version : String
 
 // Types and methods
 #derive(@json.ToJson)
+pub struct ActualText {
+  unicode : Array[String]
+  decoded_offset : Int32
+  decoded_end : Int32
+}
+pub fn ActualText::to_json(Self) -> @json.Json
+
+#derive(@json.ToJson)
 pub struct CMapDiagnostic {
   font_resource : String
   font_object : ObjectRef?
@@ -193,6 +201,7 @@ pub struct UseSite {
   origin_y : Double
   display_origin_x : Double?
   display_origin_y : Double?
+  actual_text : ActualText?
   unicode : Array[String]?
   rule : CMapSpan?
   form_path : Array[FormCall]?

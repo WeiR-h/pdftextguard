@@ -28,6 +28,7 @@ BATCH_FILES = (
     "verification/inventory_matrix.py",
     "verification/invoices.cjs",
     "verification/invoice_demo.py",
+    "verification/actual_text_test.py",
     "verification/pdfkit/package.json",
     "verification/pdfkit/package-lock.json",
     "verification/requirements.txt",

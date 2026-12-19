@@ -41,7 +41,11 @@ fn span_label(span : @guard.CMapSpan) -> String {
 }
 
 ///|
-fn markdown_site(out : StringBuilder, label : String, site : @guard.UseSite) -> Unit {
+fn markdown_site(
+  out : StringBuilder,
+  label : String,
+  site : @guard.UseSite,
+) -> Unit {
   let unicode = match site.unicode {
     Some(values) => @json.to_json(values).stringify()
     None => "unmapped"
@@ -53,6 +57,11 @@ fn markdown_site(out : StringBuilder, label : String, site : @guard.UseSite) -> 
   out.write_string(
     "  - \{label}, page \{site.page}, font `\{ref_label(site.font_object)}`, ToUnicode `\{ref_label(site.cmap_object)}`, \{rule}, Unicode `\{unicode}`\n",
   )
+  if site.actual_text is Some(text) {
+    out.write_string(
+      "    - ActualText in \{ref_label(site.content_object)}, bytes [\{text.decoded_offset}, \{text.decoded_end}), Unicode \{@json.to_json(text.unicode).stringify()}\n",
+    )
+  }
 }
 
 ///|
@@ -70,7 +79,7 @@ fn markdown_report(
     "| Input | Pages scanned | SHA-256 |\n| --- | ---: | --- |\n| Baseline | \{report.baseline_pages} | `\{input_digest(baseline)}` |\n| Candidate | \{report.candidate_pages} | `\{input_digest(candidate)}` |\n\n",
   )
   out.write_string(
-    "Aligned \{report.aligned_glyphs} glyph occurrences, compared \{report.compared_glyphs}, found \{report.mismatched_occurrences} mapping changes.\n",
+    "Aligned \{report.aligned_glyphs} glyph occurrences, compared \{report.compared_glyphs}, found \{report.mismatched_occurrences} changed occurrences.\n",
   )
   if !report.page_results.is_empty() {
     out.write_string(
@@ -84,7 +93,9 @@ fn markdown_report(
     }
   }
   if !report.diagnostics.is_empty() {
-    out.write_string("\n## Diagnostics\n\nDecoded CMap byte ranges use inclusive starts and exclusive ends.\n\n")
+    out.write_string(
+      "\n## Diagnostics\n\nDecoded CMap byte ranges use inclusive starts and exclusive ends.\n\n",
+    )
   }
   for item in report.diagnostics {
     let page = match item.page {
@@ -111,7 +122,9 @@ fn markdown_report(
     }
   }
   if report.diagnostics_omitted > 0 {
-    out.write_string("\n\{report.diagnostics_omitted} additional diagnostics omitted.\n")
+    out.write_string(
+      "\n\{report.diagnostics_omitted} additional diagnostics omitted.\n",
+    )
   }
   out.to_string()
 }
@@ -125,7 +138,10 @@ fn finish(
   candidate? : FileRead,
 ) -> Unit {
   if markdown is Some(path) {
-    let error = write_markdown(path, markdown_report(report, baseline, candidate))
+    let error = write_markdown(
+      path,
+      markdown_report(report, baseline, candidate),
+    )
     if !error.is_empty() {
       emit(@guard.input_error("report", error), json)
       return

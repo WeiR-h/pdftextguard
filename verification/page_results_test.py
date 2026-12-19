@@ -77,4 +77,6 @@ if __name__ == "__main__":
     verify_mixed()
     from font_matrix import verify as verify_fonts
     verify_fonts()
+    from actual_text_test import verify as verify_actual
+    verify_actual()
     main()
