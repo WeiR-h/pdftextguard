@@ -23,6 +23,10 @@ def inspect_release(github, mooncakes):
                 "verification/benchmark-results.json"}
     critical.update(p.relative_to(ROOT).as_posix() for pattern in ("*.mbt", "*.mbti", "cmd/pdftextguard/*.mbt")
                     for p in ROOT.glob(pattern))
+    critical.update(proof["batchSourceSha256"])
+    for name, expected in proof["batchSourceSha256"].items():
+        if sha256((ROOT / name).read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Source differs from its acceptance record: {name}")
     hashes = {}
     for path, base, kind in [(github, prefix, "release"), (mooncakes, "", "mooncakes")]:
         if audit_archive(path, assets[LOCK], base) != audit:

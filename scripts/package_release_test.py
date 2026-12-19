@@ -49,6 +49,17 @@ class PackageReleaseTest(unittest.TestCase):
             main(self.repo)
         self.assertEqual(self.archive.read_bytes(), b"previous verified ZIP")
 
+    def test_wrong_inventory_reason_prevents_packaging(self):
+        from inventory_matrix import BLOCKED
+        path = self.repo / "verification/acceptance-results.json"
+        receipt = json.loads(path.read_bytes())
+        receipt["inventoryMatrix"] = {
+            "toolVersion": self.version, "matched": 40,
+            "inconclusive": {**BLOCKED, "recursive-form.pdf": "encrypted PDF"},
+        }
+        path.write_text(json.dumps(receipt), encoding="utf-8")
+        self.assert_rejected("recursive-form.pdf")
+
     def test_zip_filename_must_match_tag_in_readme(self):
         self.change("README.md", f"PDFTextGuard-{self.tag}.zip", "PDFTextGuard-v0.0.0.zip")
         self.assert_rejected(r"README\.md.*incorrect release ZIP")

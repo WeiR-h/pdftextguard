@@ -66,6 +66,9 @@ def verify(moon, offline):
     run(*build)
     font_metadata = check_metadata(ROOT, ROOT / "dist" / f"pdftextguard-{tag}.cjs", assets[LOCK])
     run("node", VERIFICATION / "smoke.cjs")
+    inventory = json.loads(subprocess.check_output(
+        [sys.executable, VERIFICATION / "inventory_matrix.py"], cwd=ROOT
+    ))
     run("node", VERIFICATION / "quote_demo.cjs")
     run("node", VERIFICATION / "markdown_test.cjs")
     run("node", VERIFICATION / "suite_test.cjs")
@@ -98,6 +101,7 @@ def verify(moon, offline):
         "cliChecks": cli["casesPassed"],
         "fontCliChecks": cli["fontMetadataChecksPassed"],
         "inventoryChecks": cli["inventoryChecksPassed"],
+        "inventoryMatrix": inventory,
         "moonbitTests": "passed",
         "markdownChecks": "passed",
         "pageResultsChecks": "passed",

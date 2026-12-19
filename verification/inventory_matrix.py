@@ -11,12 +11,30 @@ from license_audit import LOCK, snapshot
 from font_origin import identify
 
 BLOCKED = {
-    "encrypted.pdf", "quote-encrypted.pdf", "inherited-cmap.pdf",
-    "invalid-rotate.pdf", "invalid-unit.pdf", "marked-actualtext.pdf",
-    "nested-form-missing-resource.pdf", "recursive-form.pdf",
-    "pdfbox-hybrid-control.pdf", "pdfbox-incremental-control.pdf", "pdfbox-size-control.pdf",
-    "qpdf-xref-columns-control.pdf", "qpdf-xref-length-control.pdf", "qpdf-xref-row-control.pdf",
+    "encrypted.pdf": "encrypted PDF",
+    "quote-encrypted.pdf": "encrypted PDF",
+    "inherited-cmap.pdf": "document scan incomplete",
+    "invalid-rotate.pdf": "page Rotate must be an integer multiple of 90 (found 45)",
+    "invalid-unit.pdf": "UserUnit must be positive",
+    "marked-actualtext.pdf": "marked-content ActualText can override font mappings",
+    "nested-form-missing-resource.pdf": "missing /Font in PDF dictionary",
+    "recursive-form.pdf": "recursive Form XObject invocation",
+    "pdfbox-hybrid-control.pdf": "incremental PDF or hybrid cross-reference data",
+    "pdfbox-incremental-control.pdf": "incremental PDF or hybrid cross-reference data",
+    "pdfbox-size-control.pdf": "PDF exceeds the object count limit",
+    "qpdf-xref-columns-control.pdf": "cross-reference predictor columns differ from the entry width",
+    "qpdf-xref-length-control.pdf": "cross-reference predictor row length differs from its index",
+    "qpdf-xref-row-control.pdf": "cross-reference predictor row does not use PNG Up",
 }
+
+
+def check_matrix(result, version):
+    if result.get("toolVersion") != version or result.get("matched") != 40:
+        raise ValueError("Wrong inventory version or matched count")
+    actual = result.get("inconclusive", {})
+    if actual != BLOCKED:
+        changed = sorted(k for k in actual.keys() | BLOCKED.keys() if actual.get(k) != BLOCKED.get(k))
+        raise ValueError(f"Unexpected inventory reasons: {changed}")
 
 
 def verify():
@@ -42,9 +60,9 @@ def verify():
             matches += 1
         else:
             raise ValueError(f"Unverified inventory: {name}")
-    if matches != 40 or blocked.keys() != BLOCKED:
-        raise ValueError(f"Unexpected coverage: {matches} matched, blocked: {sorted(blocked)}")
-    return {"toolVersion": version, "matched": matches, "inconclusive": blocked}
+    result = {"toolVersion": version, "matched": matches, "inconclusive": blocked}
+    check_matrix(result, version)
+    return result
 
 
 if __name__ == "__main__":

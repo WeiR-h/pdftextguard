@@ -8,8 +8,11 @@ import re
 from uuid import uuid4
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from license_audit import LOCK, audit_archive, check_metadata, snapshot
+import sys
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "verification"))
+from inventory_matrix import check_matrix
 BATCH_FILES = (
     "action.yml",
     "verification/action_gate.cjs",
@@ -22,6 +25,9 @@ BATCH_FILES = (
     "verification/page_results_test.py",
     "verification/mixed_exports_test.py",
     "verification/font_matrix.py",
+    "verification/inventory_matrix.py",
+    "scripts/verify_release.py",
+    "scripts/package_release.py",
     "scripts/check_distributions.py",
     "scripts/upstream_check.py",
     "scripts/font_origin.py",
@@ -86,6 +92,7 @@ def main(root=ROOT):
     acceptance = json.loads(receipts["verification/acceptance-results.json"])
     if acceptance.get("batchSourceSha256") != batch_hashes:
         raise ValueError("Batch and Action files differ from the acceptance receipt; run scripts/verify_release.py.")
+    check_matrix(acceptance.get("inventoryMatrix", {}), version)
     license_assets, license_report = snapshot(root)
     if (acceptance.get("licenseAudit") != license_report or
             acceptance.get("fontMetadata") != check_metadata(root, root / cli, license_assets[LOCK])):
