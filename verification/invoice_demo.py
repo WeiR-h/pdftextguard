@@ -4,6 +4,8 @@ from hashlib import sha256
 from importlib.metadata import version
 import json
 from pathlib import Path
+import os
+import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
@@ -17,7 +19,19 @@ NAMES = ("baseline", "same", "changed", "unmarked")
 
 def generate(directory):
     folder = Path(directory) / "invoices"
-    subprocess.run(["node", HERE / "invoices.cjs", folder], check=True, timeout=60)
+    package = HERE / "pdfkit/package.json"
+    if not (package.parent / "node_modules/pdfkit-good").is_dir():
+        if os.environ.get("GITHUB_ACTIONS") != "true":
+            raise RuntimeError("Install PDFKit with npm ci --ignore-scripts --prefix verification/pdfkit")
+        # Only the isolated CI job may bootstrap dependencies automatically.
+        deps = Path(directory) / "pdfkit"
+        deps.mkdir()
+        for name in ("package.json", "package-lock.json"):
+            shutil.copyfile(HERE / "pdfkit" / name, deps / name)
+        subprocess.run([shutil.which("npm"), "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
+                       cwd=deps, check=True, timeout=150, stdout=subprocess.DEVNULL)
+        package = deps / "package.json"
+    subprocess.run(["node", HERE / "invoices.cjs", folder, package.resolve()], check=True, timeout=60)
     return {name: folder / (name + ".pdf") for name in NAMES}
 
 

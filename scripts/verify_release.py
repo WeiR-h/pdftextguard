@@ -35,16 +35,16 @@ def write_receipt(path, details):
     path.write_text(json.dumps(details, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
-def install_baseline(offline):
-    binary = ROOT / "dist" / f"pdftextguard-{BASELINE_TAG}.cjs"
+def install_baseline(offline, tag=BASELINE_TAG, digest=BASELINE_SHA256):
+    binary = ROOT / "dist" / f"pdftextguard-{tag}.cjs"
     if not binary.exists():
         if offline:
             raise FileNotFoundError(f"Missing baseline binary {binary.name}; run once without --offline")
         with TemporaryDirectory(dir=WORK, prefix="release-baseline-") as work:
             release = Path(work) / "release"
-            run(sys.executable, VERIFICATION / "fetch_release.py", BASELINE_TAG, release)
-            shutil.copyfile(release / f"PDFTextGuard-{BASELINE_TAG}" / "dist" / binary.name, binary)
-    if sha256(binary.read_bytes()).hexdigest() != BASELINE_SHA256:
+            run(sys.executable, VERIFICATION / "fetch_release.py", tag, release)
+            shutil.copyfile(release / f"PDFTextGuard-{tag}" / "dist" / binary.name, binary)
+    if sha256(binary.read_bytes()).hexdigest() != digest:
         raise ValueError(f"{binary.name} does not match the published baseline")
 
 
@@ -79,16 +79,19 @@ def verify(moon, offline):
     run(sys.executable, VERIFICATION / "install_action_test.py")
     run(sys.executable, VERIFICATION / "verify_reference.py")
     consumer = WORK / "moonbit-source-results.json"
-    run(sys.executable, VERIFICATION / "moonbit_consumer_test.py", "--moon", moon, "--output", consumer)
+    run(sys.executable, VERIFICATION / "moonbit_consumer_test.py", "--moon", moon, "--invoices", "--output", consumer)
 
     install_baseline(offline)
+    install_baseline(offline, "v0.2.0", "de109c8d9c3c5f4557d70b232c00bbb759b78f2765e700ec2aa70f81088086ff")
     run(sys.executable, VERIFICATION / "benchmark_fixtures.py")
-    run("node", VERIFICATION / "benchmark.cjs", BASELINE_TAG, tag)
+    run("node", VERIFICATION / "benchmark.cjs", BASELINE_TAG, "v0.2.0", tag)
     benchmark = receipt(WORK / "benchmark" / "comparison.json")
     if benchmark["repetitions"] != 9 or len(benchmark["workloads"]) != 2:
         raise ValueError("Expected two benchmark workloads with nine repetitions")
     for workload in benchmark["workloads"]:
-        baseline, candidate = workload["measurements"]
+        baseline, previous, candidate = workload["measurements"]
+        if [m["version"] for m in (baseline, previous, candidate)] != [BASELINE_TAG, "v0.2.0", tag]:
+            raise ValueError("Unexpected benchmark versions")
         if candidate["median_ms"] > baseline["median_ms"] * 1.10:
             raise ValueError(f"{workload['name']} exceeded the 10% performance limit")
     write_receipt(VERIFICATION / "benchmark-results.json", benchmark)
@@ -117,6 +120,9 @@ def verify(moon, offline):
         "performanceBaseline": BASELINE_TAG,
         "performanceLimitPercent": 10,
         "batchBenchmarkPairs": 20,
+        "batchComparison": json.loads(subprocess.check_output(
+            [sys.executable, VERIFICATION / "batch_comparison.py"], cwd=ROOT
+        )),
         "licenseAudit": license_report,
         "embeddedFontMatrix": receipt(VERIFICATION / "reference-results.json")["embeddedFontMatrix"],
         "fontMetadata": font_metadata,

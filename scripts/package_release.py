@@ -42,6 +42,9 @@ BATCH_FILES = (
     "THIRD_PARTY.md",
     "verification/quote_demo.cjs",
     "verification/batch_benchmark.cjs",
+    "verification/benchmark.cjs",
+    "verification/batch_comparison.py",
+    "verification/moonbit_consumer_test.py",
     "examples/quote-pairs.json",
 )
 ACTION_EXAMPLES = ("examples/pdf-export-gate.yml", "examples/pdf-export-suite.yml")
@@ -112,6 +115,15 @@ def main(root=ROOT):
             acceptance["inventoryChecks"] != proof["inventoryChecksPassed"] or
             acceptance["batchChecks"] != "passed"):
         raise ValueError("Build and verify the exact artifact before packaging.")
+    if len(acceptance.get("moonbitSourceConsumerCases", [])) != 18:
+        raise ValueError("Missing library or invoice comparisons.")
+    for kind, count in (("repeated", 3), ("distinct", 20)):
+        series = acceptance["batchComparison"][kind]
+        previous, current = series["measurements"]
+        if (series["pairs"] != 20 or series["distinctCandidates"] != count
+                or current["version"] != version or current["binarySha256"] != digest
+                or previous["version"] != "0.2.0" or previous["counts"] != current["counts"]):
+            raise ValueError("Batch comparison receipt does not match the release.")
     matrix = independent["embeddedFontMatrix"]
     programs = json.loads(license_assets[LOCK])["embeddedPrograms"]
     if matrix["verifiedPdfs"] != len(programs) or matrix["programs"] != sorted(set(programs.values())):

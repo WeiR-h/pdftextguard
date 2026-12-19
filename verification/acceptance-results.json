@@ -1,13 +1,13 @@
 {
-  "toolVersion": "0.2.3",
-  "artifactSha256": "f81f7a8f51cc27e2f99f8f17ea5b18d0d2978a4d19f24dd4522a48c6e23b0006",
+  "toolVersion": "0.2.4",
+  "artifactSha256": "352d3bff2fe3cec90e2ce2fc8514df7685e5d8cf4df4bcc94b7f13cb2ae79c10",
   "moonVersion": "0.1.20261126",
   "mooncVersion": "v1.0.0-rc1+3c0520448",
   "cliChecks": 56,
   "fontCliChecks": 3,
   "inventoryChecks": 12,
   "inventoryMatrix": {
-    "toolVersion": "0.2.3",
+    "toolVersion": "0.2.4",
     "matched": 40,
     "inconclusive": {
       "encrypted.pdf": "encrypted PDF",
@@ -206,14 +206,14 @@
     "verification/mixed_exports_test.py": "6bda38ef0253498256415814c533d15651863d3d710244cdb850e07ec991232a",
     "verification/font_matrix.py": "afb0feff069563140703b000016d381989e084b15ba5481a0420578e1295182d",
     "verification/inventory_matrix.py": "37c03d9f81b94ef2e9b18f98508af2daa5fe651787ce68f2adb344396df178b4",
-    "verification/invoices.cjs": "83828be95f2c925c66fb866ddbdb22e3b76d8ed69f10b6f5e77d0cbeaf95300a",
-    "verification/invoice_demo.py": "8f917be6ba78f561e167e9ae56e5a8867d33091534aabfeffa6329121ab96e29",
+    "verification/invoices.cjs": "49ec96508e14054207bb19106e6dbc7a1d13853c3538d6e6968aaf1a4d87f793",
+    "verification/invoice_demo.py": "89ac8577116e8855e7a455bff1e6d5ff162961d85823f3971ca859385e8d7d66",
     "verification/actual_text_test.py": "3a349931b23b38602405f5fcb7dc83f9692a240b44d61a11781fc3d0de7c0543",
     "verification/pdfkit/package.json": "e592ce70e5409cce98e040f5fb45849196e97dc94361c4a728c9d78fb1c09e3e",
     "verification/pdfkit/package-lock.json": "0dc04d6af63f409cc3cda44e0c8c2fd726736e3b9e56e6b241bff0ddaa78e03f",
     "verification/requirements.txt": "77e3a558b45607a1ba261ed7f8db5299454d6fe5b56fcf620ffb6b3b252fe4db",
-    "scripts/verify_release.py": "db964b1a3ea48d580b984bbe8df4c47495b41b5f648f64f82bed8d4bcfda0aba",
-    "scripts/package_release.py": "692d3cd93fcfa9e8e6540ac9b189d2c62c6bd848b10a58d3863288cae149b4e3",
+    "scripts/verify_release.py": "4b99fe0900fff262dc393b16371a4460e52c2a1b288a3b9e6584bc197864fcb2",
+    "scripts/package_release.py": "c236d7c9d7ff7bfc98ff942097a16ce63a6d0f15ef8e5db174235a4c7b79f49d",
     "scripts/check_distributions.py": "f334e0c0028006ed8bd5eee520261b9a97ce739011d33923fbf348777351376b",
     "scripts/upstream_check.py": "a3cc478ed968b53c62e45b1c4c24a2c94c273ca9c845a36d0eb45d5ca94e1e6d",
     "scripts/font_origin.py": "84166a2ac0f718de6d419b5184a843709b8ccb84e0d7e91bef45891d0a6d3a3d",
@@ -222,6 +222,9 @@
     "THIRD_PARTY.md": "a2ac9b1cc8970b659ceb386020922c07f28861d82436879fd30969624fab6b71",
     "verification/quote_demo.cjs": "04437baea131d78ce570d1b142f2c470b22a8fd102677010eabde31392bc0e0a",
     "verification/batch_benchmark.cjs": "6d122aecac28d4d6e70c618ddb7f48d62ebe7776c3ef4b6b864091e341c67f7b",
+    "verification/benchmark.cjs": "48952af43b3773647ec5826a056e01e35fe426663030765e7950f292f3519a32",
+    "verification/batch_comparison.py": "c56f9c3b4cd38d422437d2110cb74094fe5f8a4d55cbf9de001a1c4d0c038cf3",
+    "verification/moonbit_consumer_test.py": "f070eba983ecc8af794230acfceab339daaa249a8f8f2d4ef6716388c18797b5",
     "examples/quote-pairs.json": "551584690fefcf5d71c19ddcdd8f9b85048617048d5532a8d826f6b5d3d429f4"
   },
   "checksumRejection": "passed",
@@ -307,11 +310,109 @@
       "candidate": "quote-compressed.pdf",
       "exit_code": 0,
       "outcome": "pass"
+    },
+    {
+      "invoice": "same",
+      "exit_code": 0,
+      "outcome": "pass",
+      "checked": [
+        "library",
+        "prepared",
+        "cli",
+        "action_batch"
+      ]
+    },
+    {
+      "invoice": "changed",
+      "exit_code": 1,
+      "outcome": "regression",
+      "checked": [
+        "library",
+        "prepared",
+        "cli",
+        "action_batch"
+      ]
+    },
+    {
+      "invoice": "unmarked",
+      "exit_code": 2,
+      "outcome": "inconclusive",
+      "checked": [
+        "library",
+        "prepared",
+        "cli",
+        "action_batch"
+      ]
+    },
+    {
+      "invoice": "same",
+      "exit_code": 0,
+      "outcome": "pass",
+      "checked": [
+        "library",
+        "prepared",
+        "cli",
+        "action_batch"
+      ]
     }
   ],
   "performanceBaseline": "v0.0.11",
   "performanceLimitPercent": 10,
   "batchBenchmarkPairs": 20,
+  "batchComparison": {
+    "repeated": {
+      "pairs": 20,
+      "distinctCandidates": 3,
+      "measurements": [
+        {
+          "version": "0.2.0",
+          "elapsed_ms": 1854.39,
+          "counts": {
+            "pass": 7,
+            "regression": 7,
+            "inconclusive": 6
+          },
+          "binarySha256": "de109c8d9c3c5f4557d70b232c00bbb759b78f2765e700ec2aa70f81088086ff"
+        },
+        {
+          "version": "0.2.4",
+          "elapsed_ms": 1823.16,
+          "counts": {
+            "pass": 7,
+            "regression": 7,
+            "inconclusive": 6
+          },
+          "binarySha256": "352d3bff2fe3cec90e2ce2fc8514df7685e5d8cf4df4bcc94b7f13cb2ae79c10"
+        }
+      ]
+    },
+    "distinct": {
+      "pairs": 20,
+      "distinctCandidates": 20,
+      "measurements": [
+        {
+          "version": "0.2.0",
+          "elapsed_ms": 9810.63,
+          "counts": {
+            "pass": 6,
+            "regression": 5,
+            "inconclusive": 9
+          },
+          "binarySha256": "de109c8d9c3c5f4557d70b232c00bbb759b78f2765e700ec2aa70f81088086ff"
+        },
+        {
+          "version": "0.2.4",
+          "elapsed_ms": 9719.07,
+          "counts": {
+            "pass": 6,
+            "regression": 5,
+            "inconclusive": 9
+          },
+          "binarySha256": "352d3bff2fe3cec90e2ce2fc8514df7685e5d8cf4df4bcc94b7f13cb2ae79c10"
+        }
+      ]
+    }
+  },
   "licenseAudit": {
     "lockSha256": "8d77955c411cb7c5cddf8fea5231911270c3cc0cc60d73174641a3adabe59efb",
     "lockedFiles": 72,

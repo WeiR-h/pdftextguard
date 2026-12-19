@@ -38,3 +38,17 @@ moon run --target js . -- --pdf-fonts ../../verification/fixtures/quote-classic.
 ```
 
 第一条命令只准备一次基线，按顺序得到通过、回归和无法确认。进程返回最大的退出码 2。第二条命令输出两页共 224 次绘制的字体清单。清单覆盖范围和上游来源核对详见主文档。
+
+## 发票回归复跑
+
+在项目根目录按 README 安装锁定的 PDFKit 和 Python 依赖。在独立工程中，`--series` 接收一份基线与多个候选。以下命令先生成发票，再从公开包核对普通调用、基线复用、CLI 和批处理输出。将最后一行工具路径替换成本地可执行文件的完整路径。
+
+```sh
+node verification/invoices.cjs ../pdftextguard-invoices
+cd examples/moonbit-consumer
+moon run --target js . -- --series ../../../pdftextguard-invoices/baseline.pdf ../../../pdftextguard-invoices/same.pdf ../../../pdftextguard-invoices/changed.pdf ../../../pdftextguard-invoices/unmarked.pdf
+cd ../..
+python verification/moonbit_consumer_test.py --invoices --registry --moon /path/to/moon
+```
+
+发票输出目录必须尚不存在。示例按顺序返回 0、1、2，批量退出码为 2。

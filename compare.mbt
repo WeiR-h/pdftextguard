@@ -89,7 +89,15 @@ fn compare_page(
         UniquePositions(indices) => indices[i]
       }
       let current = candidate.glyphs[j]
-      if !paired_actual(old, current) {
+      // Reordered glyphs must still belong to a single contiguous span.
+      let split = match alignment {
+        DrawingOrder => false
+        UniquePositions(indices) =>
+          old.trace.actual is Some(_) &&
+          old.byte_index > 0 &&
+          (i == 0 || indices[i - 1] + 1 != j)
+      }
+      if split || !paired_actual(old, current) {
         let d = note(
           "unaligned_actual_text",
           "both",

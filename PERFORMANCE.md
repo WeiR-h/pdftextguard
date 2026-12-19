@@ -36,3 +36,7 @@ node verification/batch_benchmark.cjs batch-benchmark-results.json
 ### v0.1.5 的两次计时
 
 [首次计时](verification/history/v0.1.5-initial-timing.json)单页中位数为 325.22 与 361.68 ms，增加 11.21%，超过 10% 阈值。保留同一个 CLI 和相同输入，重新执行完整的两组交替计时。第二次单页为 360.18 与 368.18 ms，48 页为 561.84 与 599.20 ms，均在阈值内。首次超限和复测结果均保留，不将波动解释为性能提升。
+
+## v0.2.0 同机复测
+
+单页和 48 页任务在 v0.0.11、v0.2.0 及候选版之间交替计时，各 9 次。v0.0.11 继续用于原有 10% 检查。另用同一个批量适配器运行 v0.2.0 和本版 CLI，各比较 20 对重复与 20 对不同的候选文件，两组均启用复用。排除版本号和新增空字段后，逐组 JSON 必须一致。批量耗时是一次端到端观测，包含进程启动和报告写入。结果见[验收回执](verification/acceptance-results.json)的 batchComparison 字段。

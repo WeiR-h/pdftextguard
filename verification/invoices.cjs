@@ -6,7 +6,7 @@ const {writeFileSync, mkdirSync} = require('node:fs');
 const {resolve, join} = require('node:path');
 const {createRequire} = require('node:module');
 const root = resolve(__dirname, '../');
-const kit = createRequire(join(root, 'verification/pdfkit/package.json'));
+const kit = createRequire(process.argv[3] || join(root, 'verification/pdfkit/package.json'));
 const PDFDocument = kit('pdfkit-good');
 if (kit('pdfkit-good/package.json').version !== '0.18.0') throw new Error('Expected PDFKit 0.18.0');
 const out = process.argv[2];

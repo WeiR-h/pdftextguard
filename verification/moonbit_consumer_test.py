@@ -76,7 +76,43 @@ def run_report(command, expected_code):
     return json.loads(result.stdout)
 
 
-def verify(moon, registry, package=None):
+def verify_invoices(work, example, cli):
+    from invoice_demo import generate
+    files = generate(work)
+    base = files["baseline"]
+    tests = [("same", 0), ("changed", 1), ("unmarked", 2), ("same", 0)]
+    series = run_report(["node", example, "--series", base, *(files[n] for n, _ in tests)], 2)
+    assert len(series) == len(tests) and series[0] == series[-1]
+    pairs = []
+    for i, (name, code) in enumerate(tests):
+        candidate = files[name]
+        direct = run_report(["node", example, base, candidate], code)
+        assert direct == series[i] == run_report(["node", cli, "check", base, candidate, "--json"], code)
+        pairs.append({"id": f"invoice-{i}", "baseline": str(base), "candidate": str(candidate)})
+    manifest = work / "invoices.json"
+    manifest.write_text(json.dumps({"schema_version": 1, "pairs": pairs}), encoding="utf8")
+    output = work / "outputs.txt"
+    # The same adapter used by the composite Action, with local runner outputs.
+    env = dict(os.environ, PDFTEXTGUARD_BUNDLE=str(ROOT), PDFTEXTGUARD_PAIRS=str(manifest),
+               PDFTEXTGUARD_MARKDOWN="true", PDFTEXTGUARD_BASELINE="", PDFTEXTGUARD_CANDIDATE="",
+               GITHUB_OUTPUT=str(output), GITHUB_STEP_SUMMARY=str(work / "summary.md"),
+               RUNNER_TEMP=str(work))
+    subprocess.run(["node", ROOT / "verification/action_gate.cjs"], env=env, check=True)
+    fields = dict(line.split("=", 1) for line in output.read_text(encoding="utf8").splitlines())
+    assert fields["exit-code"] == "2" and fields["outcome"] == "inconclusive"
+    summary = Path(fields["report-path"])
+    rows = json.loads(summary.read_bytes())["pairs"]
+    assert len(rows) == len(series)
+    for i, row in enumerate(rows):
+        assert row["exit_code"] == tests[i][1]
+        assert json.loads((summary.parent / row["report_path"]).read_bytes()) == series[i]
+    assert "actual_text_changed" in Path(fields["markdown-path"]).read_text(encoding="utf8")
+    return [{"invoice": name, "exit_code": code, "outcome": report["outcome"],
+             "checked": ["library", "prepared", "cli", "action_batch"]}
+            for (name, code), report in zip(tests, series)]
+
+
+def verify(moon, registry, package=None, invoices=False):
     version = manifest_version((ROOT / "moon.mod").read_text(encoding="utf-8"))
     cli = ROOT / "dist" / f"pdftextguard-v{version}.cjs"
     work_root = ROOT / ".work"
@@ -135,6 +171,8 @@ def verify(moon, registry, package=None):
             cases.append({"preparedBaseline": QUOTE, "candidate": name,
                           "exit_code": code, "outcome": report["outcome"]})
         assert reports[0] == reports[-1]
+        if invoices:
+            cases.extend(verify_invoices(work, example, cli))
         print(f"PASS: {len(cases)} library reports, including a reused baseline and inventories.", flush=True)
     return cases
 
@@ -146,8 +184,11 @@ if __name__ == "__main__":
     source.add_argument("--registry", action="store_true", help="resolve from Mooncakes in a fresh registry home")
     source.add_argument("--package", type=Path, help="consume a local ZIP produced by moon package")
     parser.add_argument("--output", type=Path, help="write the library check results to this file")
+    parser.add_argument("--invoices", action="store_true", help="also test PDFKit invoices and Action outputs")
     options = parser.parse_args()
-    result = verify(options.moon.resolve(), options.registry, options.package)
+    # The hosted consumer job already installs the project's Python requirements.
+    result = verify(options.moon.resolve(), options.registry, options.package,
+                    options.invoices or os.environ.get("GITHUB_ACTIONS") == "true")
     if options.package:
         result = {"package": options.package.name, "sha256": sha256(options.package.read_bytes()).hexdigest(),
                   "cases": result}

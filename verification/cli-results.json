@@ -1,7 +1,7 @@
 {
-  "toolVersion": "0.2.3",
+  "toolVersion": "0.2.4",
   "node": "v24.13.0",
-  "artifactSha256": "f81f7a8f51cc27e2f99f8f17ea5b18d0d2978a4d19f24dd4522a48c6e23b0006",
+  "artifactSha256": "352d3bff2fe3cec90e2ce2fc8514df7685e5d8cf4df4bcc94b7f13cb2ae79c10",
   "casesPassed": 56,
   "fontMetadataChecksPassed": 3,
   "inventoryChecksPassed": 12,
