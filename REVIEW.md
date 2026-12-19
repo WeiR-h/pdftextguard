@@ -1,10 +1,25 @@
-# PDFTextGuard v0.2.4 评审一页纸
+# PDFTextGuard v0.3.0 评审一页纸
 
 **PDF 生成器升级后，页面仍然一样，复制和搜索的字可能已经变了。** PDFTextGuard 面向维护 PDF 导出流程的工程师。它比较同一源文档的两次导出，在 CI 中识别文字层回归并给出可在 PDF 内复核的定位。
 
-## 两分钟复现
+## 评审建议
 
-解压 v0.2.4 演示包，用 Node.js 22.3 或更新版本运行 `node verification/quote_demo.cjs`。命令给出中英报价单的通过、回归、无法确认三种结果。再运行 `node verification/demo.cjs` 看 PDFKit 的真实上游回归。[报价单演示视频](https://github.com/WeiR-h/pdftextguard/releases/download/v0.2.0/PDFTextGuard-v0.2.0-demo.mp4)。[演示包](https://github.com/WeiR-h/pdftextguard/releases/download/v0.2.4/PDFTextGuard-v0.2.4.zip) · [ZIP 校验值](https://github.com/WeiR-h/pdftextguard/releases/download/v0.2.4/SHA256SUMS)
+在解压后的 GitHub 运行包中，用 Node.js 24.13.0 运行以下两条命令。第一条下载锁定的 PDFKit 依赖，第二条核对本版文件并重建发票案例。
+
+```sh
+npm ci --ignore-scripts --prefix verification/pdfkit
+node verification/review.cjs
+```
+
+**先看真实问题**　PDFKit 0.17.2 的范围数声明与实际内容不同。检查器追溯到 ToUnicode 规则。
+
+**再看两个受控对照**　报价单改动字体映射。发票保持字体映射不变，仅改动替代文字，报告返回 `actual_text_changed`，显示第 1 页的 `U+0036 → U+0038` 及原始值所在字节。两者都能明确归因。单边缺少标记时返回 `2`。本例中 PDFium 提取的末位发生变化，pypdf 保持原读数。[独立提取复跑](README.md#发票编号的替代文字)
+
+**验证复用和边界**　[库示例](examples/moonbit-consumer/README.md)复用一次基线并连续比较四份导出。[性能记录](PERFORMANCE.md)分开说明 20 对重复与不同输入，另有[验收回执](verification/acceptance-results.json)提供双版本实测值。
+
+## 离线复现原有样例
+
+解压 v0.3.0 演示包，用 Node.js 22.3 或更新版本运行 `node verification/quote_demo.cjs`。命令给出中英报价单的通过、回归、无法确认三种结果。再运行 `node verification/demo.cjs` 看 PDFKit 的真实上游回归。[报价单演示视频](https://github.com/WeiR-h/pdftextguard/releases/download/v0.2.0/PDFTextGuard-v0.2.0-demo.mp4)。[演示包](https://github.com/WeiR-h/pdftextguard/releases/download/v0.3.0/PDFTextGuard-v0.3.0.zip) · [ZIP 校验值](https://github.com/WeiR-h/pdftextguard/releases/download/v0.3.0/SHA256SUMS)
 
 | 对照 | 独立参考 | 门禁证据 |
 | --- | --- | --- |
@@ -17,17 +32,11 @@
 
 运行 `python verification/inventory_matrix.py` 可逐个核对全部样本。40 份清单匹配，14 份受限输入给出具体原因。独立的 PDF 对象提取可核实其中 50 份内嵌字体数据。
 
-## 核对上次验收反馈
+## 核对字体来源与历史补正
 
 十一月的旧发行包将 Liberation Sans 1.07.4 配上了错误的许可。历史 18 个 Release 已附更正，原始 ZIP 保留。旧字体对应的 GPLv2、字体例外、作者和源文件见[历史补正材料](verification/assets/legacy-liberation/README.md)。当前唯一单独分发的 TTF 为 Liberation Sans 2.1.5。中英报价单嵌入霞鹜文楷 1.510 子集，两种当前字体均附各自的 OFL 文本。
 
 下载两个平台的包后，按 [README](README.md#双平台发行核对) 离线比对，也可运行 `python scripts/upstream_check.py` 在线核对上游。项目自有代码采用 MIT，依赖及样本另见[第三方说明](THIRD_PARTY.md)。
-
-## 看同一发票的两种提取结果
-
-默认检查能唯一配对的替代文字。发票的两版 ToUnicode 均为 U+0036，替代文字由 U+0036 变为 U+0038，报告将二者分列。
-
-[发票复跑步骤](README.md#发票编号的替代文字)展示四份临时导出。只替换末位时，PDFium 提取的编号从 `INV-2026` 变成 `INV-2028`，pypdf 的读数不变。发票案例由项目主动设置替代文字，另有 PDFKit #1659 的真实版本回归作为对照。
 
 ## 复核内嵌字体
 
@@ -37,9 +46,9 @@
 
 MoonBit 负责 PDF 结构检查、字形轮廓与位置配对、CMap 语法和语义比较。匹配时使用实际画出的字形，允许字体子集重新编号。诊断保留页码、码值、字体及 CMap 对象、解压后的字节范围。单次保存的交叉引用流和对象流共用解压预算。加密、增量保存及无法可靠配对时返回 `2`，交给调用方复核。
 
-GitHub Action 提供 JSON 与可选 Markdown，阻断回归和无法确认的结果。MoonBit 独立示例直接调用发布库，比较七组 PDF、一个 TTF、两份内嵌字体清单与四次复用基线的结果，另核对四次发票比较，共 18 份报告。[CI 模板](examples/pdf-export-gate.yml) · [公开复跑](https://github.com/WeiR-h/pdftextguard/actions/workflows/release-replay.yml) · [MoonBit 示例](examples/moonbit-consumer/README.md) · [Mooncakes v0.2.4](https://mooncakes.io/docs/WeiR-h/pdftextguard@0.2.4/)
+GitHub Action 提供 JSON 与可选 Markdown，阻断回归和无法确认的结果。MoonBit 独立示例直接调用发布库，比较七组 PDF、一个 TTF、两份内嵌字体清单与四次复用基线的结果，另核对四次发票比较，共 18 份报告。[CI 模板](examples/pdf-export-gate.yml) · [公开复跑](https://github.com/WeiR-h/pdftextguard/actions/workflows/release-replay.yml) · [MoonBit 示例](examples/moonbit-consumer/README.md) · [Mooncakes v0.3.0](https://mooncakes.io/docs/WeiR-h/pdftextguard@0.3.0/)
 
-新增 `font-info` 读取实际 TTF 名称表中的版本、版权及许可声明。上游 Liberation Sans 2.1.5 与同一发行包中的 OFL 文本已逐字节核对，50 份相关 PDF 重新生成；历史 1.07.4 的 GPLv2、字体例外与源码均已补齐。发布前后以 72 份文件的清单校验实际分发内容。[字体与样本锁](verification/assets/license-lock.json) · [历史许可更正](verification/assets/legacy-liberation/README.md)
+使用 `font-info` 读取实际 TTF 名称表中的版本、版权及许可声明。上游 Liberation Sans 2.1.5 与同一发行包中的 OFL 文本已逐字节核对，50 份相关 PDF 重新生成；历史 1.07.4 的 GPLv2、字体例外与源码均已补齐。发布前后以 72 份文件的清单校验实际分发内容。[字体与样本锁](verification/assets/license-lock.json) · [历史许可更正](verification/assets/legacy-liberation/README.md)
 
 源码 CI 固定 `moonc v1.0.0-rc1+3c0520448`，检查 MoonBit 库和 CLI，运行单元测试并从源码构建后复跑 CLI 样本。[源码 CI](https://github.com/WeiR-h/pdftextguard/actions/workflows/source-verify.yml) · [本版验证回执](verification/acceptance-results.json)
 

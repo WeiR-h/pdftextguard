@@ -17,8 +17,7 @@ ROOT = HERE.parent
 NAMES = ("baseline", "same", "changed", "unmarked")
 
 
-def generate(directory):
-    folder = Path(directory) / "invoices"
+def kit_package(directory):
     package = HERE / "pdfkit/package.json"
     if not (package.parent / "node_modules/pdfkit-good").is_dir():
         if os.environ.get("GITHUB_ACTIONS") != "true":
@@ -31,7 +30,13 @@ def generate(directory):
         subprocess.run([shutil.which("npm"), "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
                        cwd=deps, check=True, timeout=150, stdout=subprocess.DEVNULL)
         package = deps / "package.json"
-    subprocess.run(["node", HERE / "invoices.cjs", folder, package.resolve()], check=True, timeout=60)
+    return package.resolve()
+
+
+def generate(directory):
+    folder = Path(directory) / "invoices"
+    package = kit_package(directory)
+    subprocess.run(["node", HERE / "invoices.cjs", folder, package], check=True, timeout=60)
     return {name: folder / (name + ".pdf") for name in NAMES}
 
 

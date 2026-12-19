@@ -128,6 +128,9 @@ def verify(moon, offline):
         "fontMetadata": font_metadata,
     }
     write_receipt(VERIFICATION / "acceptance-results.json", acceptance)
+    from invoice_demo import kit_package
+    with TemporaryDirectory(dir=WORK, prefix="review-") as work:
+        run("node", VERIFICATION / "review.cjs", kit_package(work))
     run(sys.executable, ROOT / "scripts" / "package_release.py")
 
 

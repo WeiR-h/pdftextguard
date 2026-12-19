@@ -1,13 +1,13 @@
 {
-  "toolVersion": "0.2.4",
-  "artifactSha256": "352d3bff2fe3cec90e2ce2fc8514df7685e5d8cf4df4bcc94b7f13cb2ae79c10",
+  "toolVersion": "0.3.0",
+  "artifactSha256": "10f580ec658d1694b051da24fe2c7e6cc6a82f3bcfb797646a3352f3e20dfd2c",
   "moonVersion": "0.1.20261126",
   "mooncVersion": "v1.0.0-rc1+3c0520448",
   "cliChecks": 56,
   "fontCliChecks": 3,
   "inventoryChecks": 12,
   "inventoryMatrix": {
-    "toolVersion": "0.2.4",
+    "toolVersion": "0.3.0",
     "matched": 40,
     "inconclusive": {
       "encrypted.pdf": "encrypted PDF",
@@ -207,20 +207,27 @@
     "verification/font_matrix.py": "afb0feff069563140703b000016d381989e084b15ba5481a0420578e1295182d",
     "verification/inventory_matrix.py": "37c03d9f81b94ef2e9b18f98508af2daa5fe651787ce68f2adb344396df178b4",
     "verification/invoices.cjs": "49ec96508e14054207bb19106e6dbc7a1d13853c3538d6e6968aaf1a4d87f793",
-    "verification/invoice_demo.py": "89ac8577116e8855e7a455bff1e6d5ff162961d85823f3971ca859385e8d7d66",
+    "verification/invoice_demo.py": "db15220f69058bd7c451bee8e457ea063f4e9e34b45631c2ab28b3e7dc06b5cc",
     "verification/actual_text_test.py": "3a349931b23b38602405f5fcb7dc83f9692a240b44d61a11781fc3d0de7c0543",
     "verification/pdfkit/package.json": "e592ce70e5409cce98e040f5fb45849196e97dc94361c4a728c9d78fb1c09e3e",
     "verification/pdfkit/package-lock.json": "0dc04d6af63f409cc3cda44e0c8c2fd726736e3b9e56e6b241bff0ddaa78e03f",
     "verification/requirements.txt": "77e3a558b45607a1ba261ed7f8db5299454d6fe5b56fcf620ffb6b3b252fe4db",
-    "scripts/verify_release.py": "4b99fe0900fff262dc393b16371a4460e52c2a1b288a3b9e6584bc197864fcb2",
-    "scripts/package_release.py": "c236d7c9d7ff7bfc98ff942097a16ce63a6d0f15ef8e5db174235a4c7b79f49d",
-    "scripts/check_distributions.py": "f334e0c0028006ed8bd5eee520261b9a97ce739011d33923fbf348777351376b",
+    "scripts/verify_release.py": "10a50ac0b510515695e4123c277344831704d4253b1b32f847e605ccc81734d1",
+    "scripts/package_release.py": "0b673c7a0f1e68ce35302e94fe94feeac9405e60f0477c62532e06366ee71291",
+    "scripts/check_distributions.py": "3f867655de91819dabb101f0aaeaa728bc90f785972dcfa8e927622428dc34ab",
     "scripts/upstream_check.py": "a3cc478ed968b53c62e45b1c4c24a2c94c273ca9c845a36d0eb45d5ca94e1e6d",
     "scripts/font_origin.py": "84166a2ac0f718de6d419b5184a843709b8ccb84e0d7e91bef45891d0a6d3a3d",
     "scripts/license_audit.py": "fd6eb4a13ef3b975e082103e8795f3fad37b98df47fb0bad06e2709b9999755f",
     "scripts/mooncakes-lock.json": "dfac2255e5589a5dbaa63484d64fd4f4eee583dc6d580f2d460a8a90019eb32b",
     "THIRD_PARTY.md": "a2ac9b1cc8970b659ceb386020922c07f28861d82436879fd30969624fab6b71",
     "verification/quote_demo.cjs": "04437baea131d78ce570d1b142f2c470b22a8fd102677010eabde31392bc0e0a",
+    "verification/demo.cjs": "0e6e3cbfc091f45fcab4c66dd62c3b804a952ce9963f14c8c6ee914dbee144cd",
+    "verification/review.cjs": "72a52f99b0ba18d68658d792d69fbec2c315c8665b610c37a4ced46c33c55142",
+    "verification/verify_reference.py": "47d2c3fbba71ba6524c412f597d2f7e4a0445be32ccd7794ee5d58329ca5e4a6",
+    "verification/smoke.cjs": "7ba375defce1b6b74cf1e73f33d99b95e7ad1da7bdbf14588b00028c0492e9bc",
+    "verification/markdown_test.cjs": "800b3958e9c3ca1be1e5ce8f8193585619a9b3046b94f3e2367a111e07a4ad71",
+    "verification/benchmark_fixtures.py": "8d668ab54b1a8780129c23c2798554deb5f35ce25434b7d45e28b44f58d47120",
+    "scripts/package_release_test.py": "822bc5ee1e9081358ab37fb842b214d38c46db14d4cd0a5ef5a94b286626a10c",
     "verification/batch_benchmark.cjs": "6d122aecac28d4d6e70c618ddb7f48d62ebe7776c3ef4b6b864091e341c67f7b",
     "verification/benchmark.cjs": "48952af43b3773647ec5826a056e01e35fe426663030765e7950f292f3519a32",
     "verification/batch_comparison.py": "c56f9c3b4cd38d422437d2110cb74094fe5f8a4d55cbf9de001a1c4d0c038cf3",
@@ -366,7 +373,7 @@
       "measurements": [
         {
           "version": "0.2.0",
-          "elapsed_ms": 1854.39,
+          "elapsed_ms": 1169.29,
           "counts": {
             "pass": 7,
             "regression": 7,
@@ -375,14 +382,14 @@
           "binarySha256": "de109c8d9c3c5f4557d70b232c00bbb759b78f2765e700ec2aa70f81088086ff"
         },
         {
-          "version": "0.2.4",
-          "elapsed_ms": 1823.16,
+          "version": "0.3.0",
+          "elapsed_ms": 1178.62,
           "counts": {
             "pass": 7,
             "regression": 7,
             "inconclusive": 6
           },
-          "binarySha256": "352d3bff2fe3cec90e2ce2fc8514df7685e5d8cf4df4bcc94b7f13cb2ae79c10"
+          "binarySha256": "10f580ec658d1694b051da24fe2c7e6cc6a82f3bcfb797646a3352f3e20dfd2c"
         }
       ]
     },
@@ -392,7 +399,7 @@
       "measurements": [
         {
           "version": "0.2.0",
-          "elapsed_ms": 9810.63,
+          "elapsed_ms": 6491.56,
           "counts": {
             "pass": 6,
             "regression": 5,
@@ -401,14 +408,14 @@
           "binarySha256": "de109c8d9c3c5f4557d70b232c00bbb759b78f2765e700ec2aa70f81088086ff"
         },
         {
-          "version": "0.2.4",
-          "elapsed_ms": 9719.07,
+          "version": "0.3.0",
+          "elapsed_ms": 6217.42,
           "counts": {
             "pass": 6,
             "regression": 5,
             "inconclusive": 9
           },
-          "binarySha256": "352d3bff2fe3cec90e2ce2fc8514df7685e5d8cf4df4bcc94b7f13cb2ae79c10"
+          "binarySha256": "10f580ec658d1694b051da24fe2c7e6cc6a82f3bcfb797646a3352f3e20dfd2c"
         }
       ]
     }

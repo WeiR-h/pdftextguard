@@ -1,5 +1,5 @@
 ///|
-pub let version : String = "0.2.4"
+pub let version : String = "0.3.0"
 
 ///|
 #derive(@json.ToJson)

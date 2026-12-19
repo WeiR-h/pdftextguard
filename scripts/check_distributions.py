@@ -23,6 +23,9 @@ def inspect_release(github, mooncakes):
                 "verification/benchmark-results.json"}
     critical.update(p.relative_to(ROOT).as_posix() for pattern in ("*.mbt", "*.mbti", "cmd/pdftextguard/*.mbt")
                     for p in ROOT.glob(pattern))
+    from package_release import check_invoices, check_matrix
+    check_invoices(proof["invoiceEvidence"])
+    check_matrix(proof["inventoryMatrix"], version)
     critical.update(proof["batchSourceSha256"])
     for name, expected in proof["batchSourceSha256"].items():
         if sha256((ROOT / name).read_bytes()).hexdigest() != expected:

@@ -49,6 +49,22 @@ class PackageReleaseTest(unittest.TestCase):
             main(self.repo)
         self.assertEqual(self.archive.read_bytes(), b"previous verified ZIP")
 
+    def test_changed_invoice_evidence_is_rejected(self):
+        from package_release import check_invoices
+        evidence = json.loads((ROOT / "verification/acceptance-results.json").read_bytes())["invoiceEvidence"]
+        check_invoices(evidence)
+        for target, key, value in [
+            (evidence["exports"]["same"], "pixelsSha256", "modified"),
+            (evidence["exports"]["changed"], "pypdf", "INV-2028"),
+            (evidence["guard"], "unmarked", 0),
+            (evidence["guard"]["diagnostic"]["candidate"]["actual_text"], "unicode", ["U+0036"]),
+        ]:
+            old = target[key]
+            target[key] = value
+            with self.assertRaises(ValueError):
+                check_invoices(evidence)
+            target[key] = old
+
     def test_wrong_inventory_reason_prevents_packaging(self):
         from inventory_matrix import BLOCKED
         path = self.repo / "verification/acceptance-results.json"

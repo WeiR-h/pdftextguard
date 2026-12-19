@@ -41,6 +41,13 @@ BATCH_FILES = (
     "scripts/mooncakes-lock.json",
     "THIRD_PARTY.md",
     "verification/quote_demo.cjs",
+    "verification/demo.cjs",
+    "verification/review.cjs",
+    "verification/verify_reference.py",
+    "verification/smoke.cjs",
+    "verification/markdown_test.cjs",
+    "verification/benchmark_fixtures.py",
+    "scripts/package_release_test.py",
     "verification/batch_benchmark.cjs",
     "verification/benchmark.cjs",
     "verification/batch_comparison.py",
@@ -85,6 +92,34 @@ def check_release_docs(root, version):
     return docs
 
 
+def check_invoices(evidence):
+    rows = evidence["exports"]
+    expected = {"baseline": "6", "same": "6", "changed": "8", "unmarked": None}
+    if set(rows) != set(expected) or len({r["pdfSha256"] for r in rows.values()}) != 4:
+        raise ValueError("Expected four distinct invoice exports")
+    for field in ("pixelsSha256", "cmapSha256", "subsetSha256"):
+        if len({r[field] for r in rows.values()}) != 1:
+            raise ValueError(f"Invoice control changed: {field}")
+    for name, digit in expected.items():
+        row = rows[name]
+        if (row["actualText"] != ([digit] if digit else [])
+                or row["pdfium"] != "INV-202" + (digit or "6")
+                or row["pypdf"] != "INV-2026"):
+            raise ValueError(f"Unexpected invoice reading: {name}")
+    guard = evidence["guard"]
+    if [guard[k] for k in ("same", "changed", "unmarked", "twoCausesOneOccurrence")] != [0, 1, 2, 1]:
+        raise ValueError("Invoice classification changed")
+    witness = guard["diagnostic"]
+    if witness["code"] != "actual_text_changed" or witness["page"] != 1:
+        raise ValueError("Missing invoice diagnostic")
+    for side, expected_unicode in (("baseline", "U+0036"), ("candidate", "U+0038")):
+        site = witness[side]
+        part = site["actual_text"]
+        if (site["unicode"] != ["U+0036"] or part["unicode"] != [expected_unicode]
+                or not 0 <= part["decoded_offset"] < part["decoded_end"]):
+            raise ValueError(f"Unexpected invoice evidence: {side}")
+
+
 def main(root=ROOT):
     version = re.search(r'^version = "([^"]+)"', (root / "moon.mod").read_text(encoding="utf-8"), re.M)[1]
     checked_docs = check_release_docs(root, version)
@@ -102,6 +137,7 @@ def main(root=ROOT):
     if acceptance.get("batchSourceSha256") != batch_hashes:
         raise ValueError("Batch and Action files differ from the acceptance receipt; run scripts/verify_release.py.")
     check_matrix(acceptance.get("inventoryMatrix", {}), version)
+    check_invoices(acceptance["invoiceEvidence"])
     license_assets, license_report = snapshot(root)
     if (acceptance.get("licenseAudit") != license_report or
             acceptance.get("fontMetadata") != check_metadata(root, root / cli, license_assets[LOCK])):
