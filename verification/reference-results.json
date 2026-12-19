@@ -1,6 +1,6 @@
 {
-  "toolVersion": "0.2.1",
-  "artifactSha256": "7785858ab31ee3dd38f97095ebdb8f52402247376b1f15a79c0d30e56ffddd08",
+  "toolVersion": "0.2.2",
+  "artifactSha256": "a91e7acd3ce7e80fc9ab68179f55f9fec70d153b9e70fba3898e7b4f210f3748",
   "all_assertions_passed": true,
   "embeddedFontMatrix": {
     "verifiedPdfs": 50,

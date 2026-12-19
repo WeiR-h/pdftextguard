@@ -1,13 +1,13 @@
 {
-  "toolVersion": "0.2.1",
-  "artifactSha256": "7785858ab31ee3dd38f97095ebdb8f52402247376b1f15a79c0d30e56ffddd08",
+  "toolVersion": "0.2.2",
+  "artifactSha256": "a91e7acd3ce7e80fc9ab68179f55f9fec70d153b9e70fba3898e7b4f210f3748",
   "moonVersion": "0.1.20261126",
   "mooncVersion": "v1.0.0-rc1+3c0520448",
   "cliChecks": 56,
   "fontCliChecks": 3,
   "inventoryChecks": 12,
   "inventoryMatrix": {
-    "toolVersion": "0.2.1",
+    "toolVersion": "0.2.2",
     "matched": 40,
     "inconclusive": {
       "encrypted.pdf": "encrypted PDF",
@@ -24,6 +24,55 @@
       "qpdf-xref-row-control.pdf": "cross-reference predictor row does not use PNG Up",
       "quote-encrypted.pdf": "encrypted PDF",
       "recursive-form.pdf": "recursive Form XObject invocation"
+    }
+  },
+  "invoiceEvidence": {
+    "pdfkit": "0.18.0",
+    "pypdf": "6.21.4",
+    "pypdfium2": "5.13.0",
+    "exports": {
+      "baseline": {
+        "pdfSha256": "0037a0f61b98961bfe70b55d6f9bde046f9bb813c3b6df9d44bfad033fb7c2c4",
+        "pixelsSha256": "8255973505f4ccd017a69ba8cdcf0267e2e173d3696e98cf8ed7b2323a544d87",
+        "cmapSha256": "793e485d8d6ddbc39ec7fa565411c566a2f34ab7adc7ee8d878ec4e347d69c1b",
+        "subsetSha256": "54a87262f21c92edd26a824d09b66b1d6a9ef344644f3c20b563e79a5ea869fa",
+        "actualText": [
+          "6"
+        ],
+        "pdfium": "INV-2026",
+        "pypdf": "INV-2026"
+      },
+      "same": {
+        "pdfSha256": "f7761ab3ef982b4069c7523ed3902aa811cfa4d7d331ec2dd9a9bcef040c6ed8",
+        "pixelsSha256": "8255973505f4ccd017a69ba8cdcf0267e2e173d3696e98cf8ed7b2323a544d87",
+        "cmapSha256": "793e485d8d6ddbc39ec7fa565411c566a2f34ab7adc7ee8d878ec4e347d69c1b",
+        "subsetSha256": "54a87262f21c92edd26a824d09b66b1d6a9ef344644f3c20b563e79a5ea869fa",
+        "actualText": [
+          "6"
+        ],
+        "pdfium": "INV-2026",
+        "pypdf": "INV-2026"
+      },
+      "changed": {
+        "pdfSha256": "34a03de2f14810b80d61b9524be47cb6da20a465a48b771fc8a67e6e67b79ff5",
+        "pixelsSha256": "8255973505f4ccd017a69ba8cdcf0267e2e173d3696e98cf8ed7b2323a544d87",
+        "cmapSha256": "793e485d8d6ddbc39ec7fa565411c566a2f34ab7adc7ee8d878ec4e347d69c1b",
+        "subsetSha256": "54a87262f21c92edd26a824d09b66b1d6a9ef344644f3c20b563e79a5ea869fa",
+        "actualText": [
+          "8"
+        ],
+        "pdfium": "INV-2028",
+        "pypdf": "INV-2026"
+      },
+      "unmarked": {
+        "pdfSha256": "a533474a09d0d4036a5231358a9d494ae46bf02fbd08cae96a6fc906dd7d97de",
+        "pixelsSha256": "8255973505f4ccd017a69ba8cdcf0267e2e173d3696e98cf8ed7b2323a544d87",
+        "cmapSha256": "793e485d8d6ddbc39ec7fa565411c566a2f34ab7adc7ee8d878ec4e347d69c1b",
+        "subsetSha256": "54a87262f21c92edd26a824d09b66b1d6a9ef344644f3c20b563e79a5ea869fa",
+        "actualText": [],
+        "pdfium": "INV-2026",
+        "pypdf": "INV-2026"
+      }
     }
   },
   "moonbitTests": "passed",
@@ -43,8 +92,13 @@
     "verification/mixed_exports_test.py": "6bda38ef0253498256415814c533d15651863d3d710244cdb850e07ec991232a",
     "verification/font_matrix.py": "afb0feff069563140703b000016d381989e084b15ba5481a0420578e1295182d",
     "verification/inventory_matrix.py": "7a14d8f96e033fa693ec679e6929cdae4e4dfc929c1efa6524c9ac1036bf4647",
-    "scripts/verify_release.py": "461c78d05a510853a6f1aa8c7df6d5157ae91ebb6c61fe65b686ba577bb017c0",
-    "scripts/package_release.py": "829d2be6e573ec1cf80173d62f3f34eef0c758617755a4d448250a82811e0578",
+    "verification/invoices.cjs": "83828be95f2c925c66fb866ddbdb22e3b76d8ed69f10b6f5e77d0cbeaf95300a",
+    "verification/invoice_demo.py": "048d6926a0a4c20a35b254734b26fc42d26894567d53397de4e4af450137e129",
+    "verification/pdfkit/package.json": "e592ce70e5409cce98e040f5fb45849196e97dc94361c4a728c9d78fb1c09e3e",
+    "verification/pdfkit/package-lock.json": "0dc04d6af63f409cc3cda44e0c8c2fd726736e3b9e56e6b241bff0ddaa78e03f",
+    "verification/requirements.txt": "77e3a558b45607a1ba261ed7f8db5299454d6fe5b56fcf620ffb6b3b252fe4db",
+    "scripts/verify_release.py": "db964b1a3ea48d580b984bbe8df4c47495b41b5f648f64f82bed8d4bcfda0aba",
+    "scripts/package_release.py": "a10da95759c59fa84466f88e2291eb9114c758766b81da56063a74e7e4995652",
     "scripts/check_distributions.py": "f334e0c0028006ed8bd5eee520261b9a97ce739011d33923fbf348777351376b",
     "scripts/upstream_check.py": "a3cc478ed968b53c62e45b1c4c24a2c94c273ca9c845a36d0eb45d5ca94e1e6d",
     "scripts/font_origin.py": "84166a2ac0f718de6d419b5184a843709b8ccb84e0d7e91bef45891d0a6d3a3d",
