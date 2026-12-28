@@ -1,12 +1,18 @@
-# PDFTextGuard v0.3.0
+# PDFTextGuard v0.3.1
 
 在 CI 中比较同一源文档的两次 PDF 导出。页面看起来一样时，复制或搜索的文字仍可能变化。PDFTextGuard 对齐两版实际绘制的字形，比较对应的 ToUnicode 映射与受支持的 ActualText 替代文字，并报告页码、字体对象、规则或内容流位置。
 
-评审一页纸汇总本版下载、真实导出对照、错误定位和 MoonBit 复跑步骤。[评审一页纸](REVIEW.md) · [GitHub 演示包](https://github.com/WeiR-h/pdftextguard/releases/download/v0.3.0/PDFTextGuard-v0.3.0.zip) · [Mooncakes](https://mooncakes.io/docs/WeiR-h/pdftextguard@0.3.0/)
+核心库和 CLI 用 MoonBit 编写。[读取 PDF](pdf_input.mbt) → [对齐字形](alignment.mbt) → [比较替代文字](actual_text.mbt) → [汇总结果](compare.mbt) → [命令行](cmd/pdftextguard/main.mbt)。JS 是编译目标，Node.js 运行 CLI。Python 脚本负责构建、生成对照样本和独立验证。直接接入库可参考 [MoonBit 示例](examples/moonbit-consumer/README.md)。
 
-## v0.3.0 评审入口
+在仓库根目录用 rc3 与 Node.js 运行 `moon test --target js`，首次需联网获取依赖。24 项测试包含[独立公共 API 测试](acceptance_test.mbt)，直接读取随包的 PDFKit、报价单和字体文件，验证真实回归、分页、位置对齐、嵌入字体以及 Liberation Sans 与许可原文的对应关系。此入口无需安装 Python 或 PDFKit。
 
-**新功能**　默认检测可唯一配对的替代文字。发票末位看起来都是 6，PDF 内声明的替代文字却从 6 变为 8。维护者可在一份报告里区分绘制字形、字体映射和替代文字，定位到解压内容流中的具体字节。
+评审一页纸汇总本版下载、真实导出对照、错误定位和 MoonBit 复跑步骤。[评审一页纸](REVIEW.md) · [GitHub 演示包](https://github.com/WeiR-h/pdftextguard/releases/download/v0.3.1/PDFTextGuard-v0.3.1.zip) · [Mooncakes](https://mooncakes.io/docs/WeiR-h/pdftextguard@0.3.1/)
+
+## v0.3.1 评审入口
+
+**本版更新**　使用 rc3 的 zlib 解码器，保留按 PDF 对象计算的解压上限，验证字体与核心库声明。源码 CI 在 Linux、Windows、macOS 上检查 JS 目标。
+
+**发票示例**　默认检测可唯一配对的替代文字。发票末位看起来都是 6，PDF 内声明的替代文字却从 6 变为 8。维护者可在一份报告里区分绘制字形、字体映射和替代文字，定位到解压内容流中的具体字节。
 
 从下方链接下载演示 ZIP，在全新解压目录中运行。完整演示首次安装生成器需要联网，推荐使用 Node.js 24.13.0。只运行原有离线样例可直接跳到[两分钟试用](#两分钟试用)。
 
@@ -20,7 +26,7 @@ node verification/review.cjs
 
 - **看一次真实回归**。解压运行包，执行 `node verification/demo.cjs`。应看到换子集通过、PDFKit 范围数错误和加密输入无法确认。
 - **查一次字体来源**。运行 `python scripts/font_origin.py verification/fixtures/quote-classic.pdf`。核对 224 次绘制、解压后的字体流 SHA-256 及上游 TTF 与许可的独立指纹。
-- **从 MoonBit 接入**。使用 [独立工程](examples/moonbit-consumer/README.md) 安装 Mooncakes 0.3.0，复用基线检查多个候选。
+- **从 MoonBit 接入**。使用 [独立工程](examples/moonbit-consumer/README.md) 安装 Mooncakes 0.3.1，复用基线检查多个候选。
 - **复核分发内容**。按下文的双包检查命令，把两个公开 ZIP 与本版源码逐项比较。[独立复核回执](verification/reference-results.json) · [发布验证记录](verification/acceptance-results.json)
 
 ## 默认检查 ActualText
@@ -33,7 +39,7 @@ node verification/review.cjs
 
 同一张发票显示 `INV-2026`。在 PDFKit 0.18.0 中，用单层 `Span` 把末位的 `/ActualText` 从 `6` 改成 `8`。两次导出的页面像素、嵌入字体流、ToUnicode 各自相同。固定版本的 PDFium 提取 `INV-2028`，pypdf 仍提取 `INV-2026`。这是控制变量实验，不能据此推断任意阅读器的复制行为。
 
-在源码或运行包根目录复跑以下命令。生成器使用项目已核验的 Liberation Sans 2.1.5，临时创建四份 PDF。运行结果见[发行回执的 invoiceEvidence](verification/acceptance-results.json)。
+从源码复跑时，先按下方[从源码构建与复跑](#从源码构建与复跑)准备工具并运行 `pwsh -NoProfile -File scripts/build.ps1 -Test`，生成 CLI。下载并解压的运行包已含 CLI。随后在根目录用 Node.js 24.13.0 和 Python 3.12 复跑以下命令。生成器使用项目已核验的 Liberation Sans 2.1.5，临时创建四份 PDF。运行结果见[发行回执的 invoiceEvidence](verification/acceptance-results.json)。
 
 ```sh
 npm ci --ignore-scripts --prefix verification/pdfkit
@@ -43,23 +49,23 @@ python verification/invoice_demo.py
 
 ## 两分钟试用
 
-下载并解压 v0.3.0 演示包，在解压目录运行 `node verification/demo.cjs`。三组样本依次展示正常换子集、真实 PDFKit 回归和范围外输入。[演示包](https://github.com/WeiR-h/pdftextguard/releases/download/v0.3.0/PDFTextGuard-v0.3.0.zip) · [SHA-256](https://github.com/WeiR-h/pdftextguard/releases/download/v0.3.0/SHA256SUMS)
+下载并解压 v0.3.1 演示包，在解压目录运行 `node verification/demo.cjs`。三组样本依次展示正常换子集、真实 PDFKit 回归和范围外输入。[演示包](https://github.com/WeiR-h/pdftextguard/releases/download/v0.3.1/PDFTextGuard-v0.3.1.zip) · [SHA-256](https://github.com/WeiR-h/pdftextguard/releases/download/v0.3.1/SHA256SUMS)
 
 在本目录运行。已构建的命令只需 Node.js 22.3 或更新版本，本机验证使用 Node.js 24.13.0。
 
 运行 `node verification/quote_demo.cjs` 复跑两页中英报价单。正常压缩导出通过。受控样本使第 2 页的“合计”被提取为“台计”，同时保持两页像素相同。加密对照返回无法确认。[观看报价单字幕演示](https://github.com/WeiR-h/pdftextguard/releases/download/v0.2.0/PDFTextGuard-v0.2.0-demo.mp4)。[样本生成和许可](verification/pdfbox/README.md)
 
 ```sh
-node dist/pdftextguard-v0.3.0.cjs --version
+node dist/pdftextguard-v0.3.1.cjs --version
 
 # 同一内容用不同字体子集绘制。预期 0，300 个字形成功对齐。
-node dist/pdftextguard-v0.3.0.cjs check verification/fixtures/pdfkit-0.18.0-300.pdf verification/fixtures/subset-reordered.pdf
+node dist/pdftextguard-v0.3.1.cjs check verification/fixtures/pdfkit-0.18.0-300.pdf verification/fixtures/subset-reordered.pdf
 
 # 文件仍能正常显示，但首个字符的复制结果从 ! 变成 Z。预期 1。
-node dist/pdftextguard-v0.3.0.cjs check verification/fixtures/pdfkit-0.18.0-300.pdf verification/fixtures/wrong-unicode.pdf --json
+node dist/pdftextguard-v0.3.1.cjs check verification/fixtures/pdfkit-0.18.0-300.pdf verification/fixtures/wrong-unicode.pdf --json
 
 # 已确认只有绘制顺序变化时，按唯一位置检查映射。这个例子仍会报告一处回归。
-node dist/pdftextguard-v0.3.0.cjs check verification/fixtures/pdfkit-0.18.0-300.pdf verification/fixtures/draws-reordered-wrong.pdf --json --align-by-position
+node dist/pdftextguard-v0.3.1.cjs check verification/fixtures/pdfkit-0.18.0-300.pdf verification/fixtures/draws-reordered-wrong.pdf --json --align-by-position
 ```
 
 CLI 在本地离线比较两份 PDF。MoonBit 提供 `check(baseline : Bytes, candidate : Bytes) -> Report` 和 `check_by_position`。默认要求绘制顺序一致。选择 `--align-by-position` 后，只在所有字形均能按形状和位置唯一配对时继续。JSON 的 `position_aligned_pages` 记录用这种方法重新配对的页数。
@@ -77,14 +83,14 @@ CLI 在本地离线比较两份 PDF。MoonBit 提供 `check(baseline : Bytes, ca
 映射诊断的 `baseline` 和 `candidate` 分别给出页码、绘制操作、码值、CID、GID、字体与 CMap 对象，以及 Unicode 标量和规则位置。对象带编号和代数。`rule.decoded_offset` 至 `rule.decoded_end` 为解压后 CMap 流的半开字节范围。`value_offset` 进一步指向具体值。嵌套表单用 `form_path` 给出每一层 `Do` 的资源名、对象和偏移。`origin_x/y` 保留原 PDF 页坐标，`display_origin_x/y` 在发生归一化时另报相对有效裁切区域左下角的显示坐标。页码从 1 开始，偏移和数组索引从 0 开始。
 
 ```sh
-node dist/pdftextguard-v0.3.0.cjs check baseline.pdf candidate.pdf --json --markdown-report "核对报告.md"
+node dist/pdftextguard-v0.3.1.cjs check baseline.pdf candidate.pdf --json --markdown-report "核对报告.md"
 ```
 
 这条命令同时输出 JSON 和 Markdown。Markdown 记录实际读入文件的 SHA-256，以及页码、字体和 ToUnicode 对象、解码后规则字节范围、两版 Unicode 值或无法确认的原因。目标应是所在目录已经存在的新文件。目标已存在或写入失败时，输出侧别为 `report` 的 `input_error` 并返回 `2`。
 
 ## 接入 PDF 导出 CI
 
-把门禁步骤接在你的两版导出之后。使用 `WeiR-h/pdftextguard@v0.3.0` 并传入 `baseline` 和 `candidate`。Action 校验同版本发布包的 SHA-256，然后在运行器上比较两份本地文件。它提供 `report-path`、`outcome` 和 `exit-code`。设置 `markdown-report: 'true'` 后，也提供 `markdown-path`。退出码 `1` 或 `2` 会阻断任务，模板仍会上传已生成的报告。[GitHub Actions 模板](examples/pdf-export-gate.yml)
+把门禁步骤接在你的两版导出之后。使用 `WeiR-h/pdftextguard@v0.3.1` 并传入 `baseline` 和 `candidate`。Action 校验同版本发布包的 SHA-256，然后在运行器上比较两份本地文件。它提供 `report-path`、`outcome` 和 `exit-code`。设置 `markdown-report: 'true'` 后，也提供 `markdown-path`。退出码 `1` 或 `2` 会阻断任务，模板仍会上传已生成的报告。[GitHub Actions 模板](examples/pdf-export-gate.yml)
 
 ## 批量检查 PDF 导出
 
@@ -141,10 +147,10 @@ node verification/suite.cjs examples/quote-pairs.json suite-reports --markdown
 在你的 MoonBit 项目中添加本版模块，使用 JavaScript 后端运行。
 
 ```sh
-moon add WeiR-h/pdftextguard@0.3.0
+moon add WeiR-h/pdftextguard@0.3.1
 ```
 
-在 MoonBit 中直接调用 `check` 即可获取结构化报告。独立示例从 Mooncakes 安装本版，并用七组 PDF 展示三种返回结果，再读取实际随附字体的元数据、两份字体清单和一组四次复用基线的对照报告。[可运行的 MoonBit 示例](examples/moonbit-consumer/README.md) · [Mooncakes API 文档](https://mooncakes.io/docs/WeiR-h/pdftextguard@0.3.0/)
+在 MoonBit 中直接调用 `check` 即可获取结构化报告。独立示例从 Mooncakes 安装本版，并用七组 PDF 展示三种返回结果，再读取实际随附字体的元数据、两份字体清单和一组四次复用基线的对照报告。[可运行的 MoonBit 示例](examples/moonbit-consumer/README.md) · [Mooncakes API 文档](https://mooncakes.io/docs/WeiR-h/pdftextguard@0.3.1/)
 
 `moon package` 生成的本地源包也可用 `verification/moonbit_consumer_test.py --package` 在临时工程验证，与同版 CLI 核对 14 份基础报告，涵盖七组 PDF、一个 TTF、两份清单及四次复用基线的比较。增加 `--invoices` 后连同四次发票比较共核对 18 份报告，依次检查通过、变化、单侧缺失和再次通过。另对照本地 Action 批处理的逐组输出，验证调用间不共享可变结果。托管 CI 启用发票检查，在临时目录用锁文件安装 PDFKit 并禁用安装脚本。公开安装验收用同一脚本的 `--registry` 模式。
 
@@ -171,7 +177,7 @@ let second = prepared.check(export_b, align_by_position=true)
 ## 追踪 PDF 中实际绘制的字体
 
 ```sh
-node dist/pdftextguard-v0.3.0.cjs pdf-fonts verification/fixtures/quote-classic.pdf
+node dist/pdftextguard-v0.3.1.cjs pdf-fonts verification/fixtures/quote-classic.pdf
 python scripts/font_origin.py verification/fixtures/quote-classic.pdf
 ```
 
@@ -187,10 +193,10 @@ python scripts/font_origin.py verification/fixtures/quote-classic.pdf
 
 ## 双平台发行核对
 
-在 v0.3.0 源码根目录运行，使用 Python 3.12。下载 [GitHub 运行包](https://github.com/WeiR-h/pdftextguard/releases/download/v0.3.0/PDFTextGuard-v0.3.0.zip) 和 [Mooncakes 源包](https://download.mooncakes.io/user/WeiR-h/pdftextguard/0.3.0.zip) 至仓库外的同一目录。以下示例假定两个压缩包位于当前目录的上一级。
+在 v0.3.1 源码根目录运行，使用 Python 3.12。下载 [GitHub 运行包](https://github.com/WeiR-h/pdftextguard/releases/download/v0.3.1/PDFTextGuard-v0.3.1.zip) 和 [Mooncakes 源包](https://download.mooncakes.io/user/WeiR-h/pdftextguard/0.3.1.zip) 至仓库外的同一目录。以下示例假定两个压缩包位于当前目录的上一级。
 
 ```sh
-python scripts/check_distributions.py ../PDFTextGuard-v0.3.0.zip ../0.3.0.zip
+python scripts/check_distributions.py ../PDFTextGuard-v0.3.1.zip ../0.3.1.zip
 python scripts/upstream_check.py
 python -m pip install -r verification/requirements.txt
 python verification/font_matrix.py
@@ -203,8 +209,8 @@ python verification/font_matrix.py
 检查随附的实际 TrueType 文件，读取版本、家族、版权、许可描述和许可 URL 等名称表记录。
 
 ```sh
-node ./dist/pdftextguard-v0.3.0.cjs font-info verification/assets/LiberationSans-Regular.ttf
-python scripts/license_audit.py --metadata dist/pdftextguard-v0.3.0.cjs
+node ./dist/pdftextguard-v0.3.1.cjs font-info verification/assets/LiberationSans-Regular.ttf
+python scripts/license_audit.py --metadata dist/pdftextguard-v0.3.1.cjs
 ```
 
 第一条命令输出 JSON，`name_id` 对应 TrueType 名称表 ID，保留平台、编码、语言和原始值。只要能读取相关 Unicode 记录就返回 0，缺失、损坏或不支持的输入返回 2。库 API 为 `inspect_font_metadata(Bytes)`。名称表中的原始声明须和对应上游许可共同核对。
@@ -213,9 +219,9 @@ python scripts/license_audit.py --metadata dist/pdftextguard-v0.3.0.cjs
 
 ## 从源码构建与复跑
 
-在源码目录运行。按 MoonBit 官方指南安装工具链，运行 `moon version --all` 确认 `moonc` 达到 `1.0.0-rc1`。本版发布验证固定使用 `moon 0.1.20261126` 和 `moonc v1.0.0-rc1+3c0520448`。[官方安装指南](https://www.moonbitlang.com/download/) · [源码检查、构建和测试](https://github.com/WeiR-h/pdftextguard/actions/workflows/source-verify.yml)
+构建环境使用 PowerShell 7、Python 3.12 和 Node.js 24.13.0。按 MoonBit 官方指南安装工具链。确保 python、pwsh、node 和 moon 在 PATH 中，运行 `moon version --all` 确认 `moonc` 达到 `1.0.0-rc3`。本版发布验证固定使用 `moon 0.1.20261218` 和 `moonc v1.0.0-rc3+59b6157b9`。[官方安装指南](https://www.moonbitlang.com/download/) · [源码检查、构建和测试](https://github.com/WeiR-h/pdftextguard/actions/workflows/source-verify.yml)
 
-构建脚本按依赖锁校验 Mooncakes 源包。首次构建需要可访问 Mooncakes 的网络，已准备本地包时可加 `-Offline`。已安装的 `moon` 不在 PATH 时，传入 `-Moon <moon 可执行文件路径>`。[依赖锁](scripts/mooncakes-lock.json)
+本版使用 rc3 中的实验包 `moonbitlang/core/compress/zlib`，由解码器直接执行字节预算。发布时必须核对同一编译器的核心库 NOTICE。构建脚本按依赖锁校验 Mooncakes 源包。首次构建需要可访问 Mooncakes 的网络，已准备本地包时可加 `-Offline`。已安装的 `moon` 不在 PATH 时，传入 `-Moon <moon 可执行文件路径>`。[依赖锁](scripts/mooncakes-lock.json)
 
 ```powershell
 moon version --all
@@ -223,7 +229,9 @@ moon version --all
 node .\verification\smoke.cjs
 ```
 
-重新生成样本并验证图像和文本时才需要 npm 与 Python。可用 [requirements.txt](verification/requirements.txt) 在测试环境安装固定版本。
+在普通模块目录运行 `moon check --target js --deny-warn` 和 `moon fmt --check . cmd/pdftextguard` 可复现源码规范检查。离线构建会把按散列核对的依赖源码也加载为工作区成员，因此还会显示 pdflite 自身的诊断。
+
+构建脚本需要 Python。重新生成样本和验证图像与文本还需 npm 与下列 Python 依赖。可用 [requirements.txt](verification/requirements.txt) 在测试环境安装固定版本。
 
 当前 PDFKit、PDFBox、QPDF 及衍生样本已使用上游 Liberation Sans 2.1.5 重新生成。随附 TTF 与 OFL-1.1 许可取自同一官方发行包，50 份相关 PDF 与独立的 4 份报价单对照均列入字体及样本哈希锁。早期 1.07.4 字体适用的 GPLv2 和字体例外原文、对应源码与历史文件指纹已经补齐。[字体和样本锁](verification/assets/license-lock.json) · [历史许可更正](verification/assets/legacy-liberation/README.md)
 

@@ -74,6 +74,23 @@ class LicenseAuditTest(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Ambiguous archive member"):
                     audit_archive(path, self.assets[LOCK])
 
+    def test_empty_or_partial_distribution(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "package.zip"
+            with ZipFile(path, "w"):
+                pass
+            with self.assertRaisesRegex(ValueError, "Empty distribution"):
+                audit_archive(path, self.assets[LOCK])
+            with ZipFile(path, "w") as archive:
+                archive.writestr("README.md", "Incomplete archive")
+            with self.assertRaisesRegex(ValueError, "Missing license inventory"):
+                audit_archive(path, self.assets[LOCK])
+
+    def test_missing_historical_gpl_and_quote_license(self):
+        for name in ("verification/assets/legacy-liberation/COPYING", "verification/assets/OFL-LXGW-WenKai.txt"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "Missing locked asset"):
+                self.verify(missing=name)
+
     def test_missing_core_notice(self):
         with self.assertRaisesRegex(ValueError, "Missing locked asset"):
             self.verify(missing="LICENSE-MOONBIT-CORE-NOTICE")

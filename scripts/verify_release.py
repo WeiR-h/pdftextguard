@@ -17,8 +17,8 @@ from license_audit import LOCK, check_metadata, snapshot
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / ".work"
 VERIFICATION = ROOT / "verification"
-MOON_VERSION = "0.1.20261126"
-MOONC_VERSION = "v1.0.0-rc1+3c0520448"
+MOON_VERSION = "0.1.20261218"
+MOONC_VERSION = "v1.0.0-rc3+59b6157b9"
 BASELINE_TAG = "v0.0.11"
 BASELINE_SHA256 = "12befbf8d0e03661d29c542553acbc48c0b1b82fbb8c3b98c4bcfb3b3774fd55"
 
@@ -56,6 +56,9 @@ def verify(moon, offline):
         raise ValueError(f"Release requires moon {MOON_VERSION}, moonc {MOONC_VERSION}")
     version = re.search(r'^version = "([^"]+)"$', (ROOT / "moon.mod").read_text(), re.M)[1]
     tag = "v" + version
+    core_notice = moon.parent.parent / "lib" / "core" / "NOTICE"
+    if core_notice.read_bytes() != (ROOT / "LICENSE-MOONBIT-CORE-NOTICE").read_bytes():
+        raise ValueError("Release NOTICE differs from the pinned MoonBit core distribution")
     check_release_docs(ROOT, version)
     assets, license_report = snapshot(ROOT)
     _, batch_hashes = batch_snapshot(ROOT)

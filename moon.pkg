@@ -1,7 +1,6 @@
 import {
   "moonbitlang/x/crypto",
-  "moonbit-community/flate/zlib",
-  "moonbitlang/core/buffer",
+  "moonbitlang/core/compress/zlib",
   "moonbitlang/pdflite" @pdf,
   "moonbitlang/pdflite/core" @pdfcore,
   "moonbitlang/pdflite/page" @pdfpage,
@@ -11,3 +10,12 @@ import {
   "moonbitlang/core/json",
   "moonbitlang/core/string",
 }
+
+import {
+  "moonbitlang/x/fs",
+  "moonbitlang/x/crypto",
+} for "test"
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/compress/zlib" ],
+)

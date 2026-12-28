@@ -38,8 +38,8 @@ fn relevant_name(id : Int32) -> Bool {
 
 ///|
 fn unicode_name_platform(platform : Int32, encoding : Int32) -> Bool {
-  platform == 0 || (platform == 3 &&
-    (encoding == 0 || encoding == 1 || encoding == 10))
+  platform == 0 ||
+  (platform == 3 && (encoding == 0 || encoding == 1 || encoding == 10))
 }
 
 ///|
@@ -144,8 +144,16 @@ pub fn inspect_font_metadata(data : Bytes) -> FontMetadata {
   {
     schema_version: 1,
     tool_version: version,
-    outcome: if available { "available" } else { "unavailable" },
-    exit_code: if available { 0 } else { 2 },
+    outcome: if available {
+      "available"
+    } else {
+      "unavailable"
+    },
+    exit_code: if available {
+      0
+    } else {
+      2
+    },
     records,
     skipped_records,
     message: if available {

@@ -245,7 +245,7 @@ fn name_string(bytes : Bytes) -> String {
 
 ///|
 fn pdf_name_payload(name : @pdfcore.PdfName) -> BytesView {
-  // The pdflite 0.4.2 lexer includes the delimiter slash in parsed names.
+  // The pdflite lexer includes the delimiter slash in parsed names.
   let raw = name.view()
   if !raw.is_empty() && raw[0] == b'/' {
     raw[1:]

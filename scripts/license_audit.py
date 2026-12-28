@@ -32,6 +32,10 @@ def source_names(root):
 
 def verify_contents(names, read, expected_lock=None):
     names = set(names)
+    if not names:
+        raise ValueError("Empty distribution. Package from a clean source directory outside ignored paths.")
+    if LOCK not in names:
+        raise ValueError(f"Missing license inventory: {LOCK}")
     lock_bytes = read(LOCK)
     if expected_lock is not None and lock_bytes != expected_lock:
         raise ValueError("Archive license lock differs from the reviewed source.")

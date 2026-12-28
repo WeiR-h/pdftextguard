@@ -202,34 +202,15 @@ fn Document::number(
 
 ///|
 fn inflate_bounded(bytes : Bytes, limit : Int32) -> Bytes raise GuardError {
-  let data : BytesView = bytes[:]
-  let decoder = @zlib.Decoder()
-  let buffer = @buffer.Buffer()
-  let chunk : FixedArray[Byte] = FixedArray::make(16384, b'\x00')
-  let mut pos = 0
-  while !decoder.is_finished() {
-    ignore(
-      decoder.step_into(data[pos:], chunk, end=true) catch {
-        _ => raise Invalid("invalid FlateDecode stream")
-      },
-    )
-    let produced = decoder.last_produced()
-    let consumed = decoder.last_consumed()
-    if produced > limit - buffer.length() {
+  @zlib.decompress(bytes[:], max_output_bytes=limit) catch {
+    @zlib.ZlibError(OutputLimitExceeded(..), _) =>
       raise Unsupported("decoded stream exceeds its size limit")
-    }
-    for i in 0..<produced {
-      buffer.write_byte(chunk[i])
-    }
-    pos += consumed
-    if produced == 0 && consumed == 0 && !decoder.is_finished() {
+    @zlib.ZlibError(TrailingData, _) =>
+      raise Invalid("trailing bytes after FlateDecode stream")
+    @zlib.ZlibError(Truncated, _) =>
       raise Invalid("truncated FlateDecode stream")
-    }
+    _ => raise Invalid("invalid FlateDecode stream")
   }
-  if pos != data.length() {
-    raise Invalid("trailing bytes after FlateDecode stream")
-  }
-  buffer.to_bytes()
 }
 
 ///|

@@ -1,13 +1,12 @@
 name = "WeiR-h/pdftextguard"
 repository = "https://github.com/WeiR-h/pdftextguard"
-version = "0.3.0"
+version = "0.3.1"
 readme = "README.md"
 license = "MIT"
 preferred_target = "js"
 description = "Trace changes in the text layer of two exports of the same PDF document."
 
 import {
-  "moonbitlang/x@0.5.6",
-  "moonbit-community/flate@0.10.0",
-  "moonbitlang/pdflite@0.4.2",
+  "moonbitlang/x@0.5.10",
+  "moonbitlang/pdflite@0.4.15",
 }

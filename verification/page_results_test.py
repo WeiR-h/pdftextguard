@@ -28,6 +28,8 @@ def write_pages(target, names):
 def check(baseline, candidate, *options):
     version = manifest_version((ROOT / "moon.mod").read_text(encoding="utf-8"))
     cli = ROOT / "dist" / f"pdftextguard-v{version}.cjs"
+    if not cli.is_file():
+        raise FileNotFoundError(f"Missing {cli.name}. Build first with pwsh -NoProfile -File scripts/build.ps1 -Test")
     result = subprocess.run(
         ["node", cli, "check", baseline, candidate, "--json", *options],
         capture_output=True, encoding="utf-8", timeout=60,

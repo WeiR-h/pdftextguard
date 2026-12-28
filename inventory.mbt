@@ -128,8 +128,16 @@ pub fn inspect_pdf_fonts(bytes : Bytes) -> FontInventory {
   {
     schema_version: 1,
     tool_version: version,
-    outcome: if message is None { "complete" } else { "inconclusive" },
-    exit_code: if message is None { 0 } else { 2 },
+    outcome: if message is None {
+      "complete"
+    } else {
+      "inconclusive"
+    },
+    exit_code: if message is None {
+      0
+    } else {
+      2
+    },
     pdf_sha256: Some(fingerprint(bytes)),
     page_count: scan.page_count,
     fonts,

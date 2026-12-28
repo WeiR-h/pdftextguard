@@ -31,21 +31,37 @@ def inspect_release(github, mooncakes):
         if sha256((ROOT / name).read_bytes()).hexdigest() != expected:
             raise ValueError(f"Source differs from its acceptance record: {name}")
     hashes = {}
+    # The portable ZIP adds only the runtime and its checksum to the module.
+    shared = None
+    runtime = {f"dist/pdftextguard-v{version}.cjs", "dist/SHA256SUMS"}
     for path, base, kind in [(github, prefix, "release"), (mooncakes, "", "mooncakes")]:
         if audit_archive(path, assets[LOCK], base) != audit:
             raise ValueError(f"Asset inventory mismatch in {kind}")
         with ZipFile(path) as package:
             if package.testzip() is not None:
                 raise ValueError(f"Corrupt ZIP: {kind}")
-            for name in sorted(critical):
+            files = {n[len(base):] for n in package.namelist() if not n.endswith("/")}
+            sources = files - runtime if base else files
+            if not critical <= sources:
+                raise ValueError(f"{kind} missing release files: {sorted(critical - sources)}")
+            if shared is not None and shared != sources:
+                raise ValueError(f"Distributions have different source inventories: {sorted(shared ^ sources)}")
+            shared = sources
+            for name in sorted(sources):
                 if package.read(base + name) != (ROOT / name).read_bytes():
                     raise ValueError(f"{kind} differs from source: {name}")
             if base:
+                if not runtime <= files:
+                    raise ValueError("Missing portable CLI or checksum")
                 executable = package.read(base + f"dist/pdftextguard-v{version}.cjs")
+                if package.read(base + "dist/SHA256SUMS").decode("ascii").split() != [
+                    proof["artifactSha256"], f"pdftextguard-v{version}.cjs"
+                ]:
+                    raise ValueError("Portable CLI checksum file disagrees with the release receipt")
                 if sha256(executable).hexdigest() != proof["artifactSha256"]:
                     raise ValueError("Published CLI differs from the tested binary")
         hashes[kind] = sha256(path.read_bytes()).hexdigest()
-    return {"version": version, "artifacts": hashes, "commonSourceFiles": len(critical),
+    return {"version": version, "artifacts": hashes, "commonSourceFiles": len(shared),
             "licenses": audit, "cliSha256": proof["artifactSha256"]}
 
 
