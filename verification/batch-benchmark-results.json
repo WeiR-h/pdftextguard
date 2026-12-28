@@ -12,9 +12,9 @@
     "regression": 7,
     "inconclusive": 6
   },
-  "elapsed_ms": 5304.63,
+  "elapsed_ms": 5659.69,
   "reuseIdentical": {
-    "elapsed_ms": 1003.43,
+    "elapsed_ms": 944.59,
     "reused": 17,
     "filesCompared": 42
   },

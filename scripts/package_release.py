@@ -39,6 +39,8 @@ BATCH_FILES = (
     "scripts/font_origin.py",
     "scripts/license_audit.py",
     "scripts/mooncakes-lock.json",
+    "scripts/pin-mooncakes.py",
+    "scripts/build.ps1",
     "THIRD_PARTY.md",
     "verification/quote_demo.cjs",
     "verification/demo.cjs",

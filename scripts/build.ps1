@@ -10,6 +10,7 @@ $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $PSScriptRoot
 $originalMoonHome = $env:MOON_HOME
 $originalMoonWork = $env:MOON_WORK
+$originalRegistryApi = $env:MOON_REGISTRY_API
 
 if (!$Moon) {
     $command = Get-Command moon -ErrorAction SilentlyContinue
@@ -40,14 +41,22 @@ try {
         $env:MOON_HOME = $toolRoot
     }
     $env:MOON_WORK = Join-Path $project '.work/moon.work'
+    $env:MOON_REGISTRY_API = '1'
+    if (!$Offline) {
+        # Resolve metadata once. Frozen builds consume the hash-checked ZIP contents.
+        & $Moon update
+        if ($LASTEXITCODE -ne 0) { throw 'Could not cache Mooncakes metadata. Rerun online before using -Offline.' }
+    }
     if ($Test) {
-        & $Moon test --target js --frozen --target-dir $TargetDir -p WeiR-h/pdftextguard
+        & $Moon check --target js --frozen --deny-warn --target-dir $TargetDir
+        if ($LASTEXITCODE -ne 0) { throw 'Strict check failed. For a new toolchain, prepare dependencies once without -Offline.' }
+        & $Moon test --target js --frozen --deny-warn --target-dir $TargetDir -p WeiR-h/pdftextguard
         if ($LASTEXITCODE -ne 0) { throw 'MoonBit tests failed.' }
     }
-    & $Moon build --target js --release --frozen --target-dir $TargetDir 'cmd/pdftextguard'
+    & $Moon build --target js --release --frozen --deny-warn --target-dir $TargetDir 'cmd/pdftextguard'
     if ($LASTEXITCODE -ne 0) { throw 'MoonBit build failed.' }
 
-    $artifact = Join-Path $TargetDir 'js/release/build/WeiR-h/pdftextguard/cmd/pdftextguard/pdftextguard.js'
+    $artifact = Join-Path $TargetDir 'js/release/build/cmd/pdftextguard/pdftextguard.js'
     $manifest = Get-Content -Raw -LiteralPath (Join-Path $project 'moon.mod')
     if ($manifest -notmatch '(?m)^version = "([0-9.]+)"$') { throw 'Missing module version.' }
     $version = "v$($Matches[1])"
@@ -73,5 +82,6 @@ try {
 } finally {
     $env:MOON_HOME = $originalMoonHome
     $env:MOON_WORK = $originalMoonWork
+    $env:MOON_REGISTRY_API = $originalRegistryApi
     Pop-Location
 }

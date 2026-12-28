@@ -19,7 +19,7 @@ def install(dependency, offline):
     version = dependency["version"]
     package = name.split("/")[1]
     archive = WORK / f"{package}-{version}.zip"
-    target = WORK / "vendor" / (name + "-" + version)
+    target = WORK / ".mooncakes" / name
     if not archive.exists():
         if offline:
             raise FileNotFoundError(f"offline archive missing: {archive.name}")
@@ -43,8 +43,12 @@ def install(dependency, offline):
             if (path.is_absolute() or ".." in path.parts or ":" in entry.filename or
                     "\\" in entry.filename or stat.S_ISLNK(entry.external_attr >> 16)):
                 raise ValueError(f"unsafe archive member in {archive.name}")
+        # Frozen builds must not pick up a leftover source from another release.
+        expected = {target / entry.filename for entry in entries if not entry.is_dir()}
+        stale = [p for p in target.rglob("*") if p.is_file() and p not in expected]
+        if stale:
+            raise ValueError(f"Unexpected file in pinned cache: {stale[0]}. Recreate .work/.mooncakes.")
         source.extractall(target)
-    return "./" + target.relative_to(WORK).as_posix()
 
 
 def main():
@@ -54,9 +58,10 @@ def main():
     dependencies = json.loads(LOCK.read_text(encoding="utf-8"))
     WORK.mkdir(exist_ok=True)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        members = ["..", *pool.map(lambda dep: install(dep, opts.offline), dependencies)]
-    workspace = "members = " + json.dumps(members, indent=2) + "\n"
-    (WORK / "moon.work").write_text(workspace, encoding="utf-8")
+        list(pool.map(lambda dep: install(dep, opts.offline), dependencies))
+    # Only our module is a workspace member. Resolve the verified archives as
+    # normal dependencies under this workspace, never in the user's module cache.
+    (WORK / "moon.work").write_text('members = [".."]\n', encoding="utf-8")
     print("Prepared checksum-pinned Mooncakes sources and .work/moon.work")
 
 

@@ -213,12 +213,14 @@
     "verification/pdfkit/package-lock.json": "0dc04d6af63f409cc3cda44e0c8c2fd726736e3b9e56e6b241bff0ddaa78e03f",
     "verification/requirements.txt": "77e3a558b45607a1ba261ed7f8db5299454d6fe5b56fcf620ffb6b3b252fe4db",
     "scripts/verify_release.py": "00e39999950af3406dbee6cdea13c62be9229b6641368f6a02c2c96dccc1bba2",
-    "scripts/package_release.py": "0b673c7a0f1e68ce35302e94fe94feeac9405e60f0477c62532e06366ee71291",
+    "scripts/package_release.py": "5ebe5817cc9d32dfbabf2982257422eae3c41e6ebbed249e01cfc47a512bf07a",
     "scripts/check_distributions.py": "be70fbfbaf161cccab607b169800b1a4ad4cc6105c596566aa91d8b208f85fe9",
     "scripts/upstream_check.py": "a3cc478ed968b53c62e45b1c4c24a2c94c273ca9c845a36d0eb45d5ca94e1e6d",
     "scripts/font_origin.py": "84166a2ac0f718de6d419b5184a843709b8ccb84e0d7e91bef45891d0a6d3a3d",
     "scripts/license_audit.py": "bafa2bc2dc12dd27ec5601ac39476f0bcd56eaf2892f1de9dcc520cf9d6025e8",
     "scripts/mooncakes-lock.json": "87101cd5c7a94538dd56d0dd43f35b75dc73fe4ba37d7a7e5223b614afd8462a",
+    "scripts/pin-mooncakes.py": "9812a29fb8944acb87eaf73edf4725184cd9180a4f782cee86c8dd08f29174cd",
+    "scripts/build.ps1": "310d4f258869abf9ad777ec8c0a33b1ea4366881b4c0e571bec6fed351d2ca64",
     "THIRD_PARTY.md": "801855358c1e44206efc8ca7daa32fd9005183afe18582766b36d620f2886be8",
     "verification/quote_demo.cjs": "04437baea131d78ce570d1b142f2c470b22a8fd102677010eabde31392bc0e0a",
     "verification/demo.cjs": "0e6e3cbfc091f45fcab4c66dd62c3b804a952ce9963f14c8c6ee914dbee144cd",
@@ -231,7 +233,7 @@
     "verification/batch_benchmark.cjs": "6d122aecac28d4d6e70c618ddb7f48d62ebe7776c3ef4b6b864091e341c67f7b",
     "verification/benchmark.cjs": "48952af43b3773647ec5826a056e01e35fe426663030765e7950f292f3519a32",
     "verification/batch_comparison.py": "c56f9c3b4cd38d422437d2110cb74094fe5f8a4d55cbf9de001a1c4d0c038cf3",
-    "verification/moonbit_consumer_test.py": "f070eba983ecc8af794230acfceab339daaa249a8f8f2d4ef6716388c18797b5",
+    "verification/moonbit_consumer_test.py": "f5076387a526497fdd34cf4d3b3086d0ad586f2f93720da05d5a684a479ce33d",
     "examples/quote-pairs.json": "551584690fefcf5d71c19ddcdd8f9b85048617048d5532a8d826f6b5d3d429f4"
   },
   "checksumRejection": "passed",
@@ -373,7 +375,7 @@
       "measurements": [
         {
           "version": "0.2.0",
-          "elapsed_ms": 1344.7,
+          "elapsed_ms": 1397.0,
           "counts": {
             "pass": 7,
             "regression": 7,
@@ -383,7 +385,7 @@
         },
         {
           "version": "0.3.1",
-          "elapsed_ms": 1297.1,
+          "elapsed_ms": 1427.3,
           "counts": {
             "pass": 7,
             "regression": 7,
@@ -399,7 +401,7 @@
       "measurements": [
         {
           "version": "0.2.0",
-          "elapsed_ms": 6470.72,
+          "elapsed_ms": 6768.42,
           "counts": {
             "pass": 6,
             "regression": 5,
@@ -409,7 +411,7 @@
         },
         {
           "version": "0.3.1",
-          "elapsed_ms": 6590.86,
+          "elapsed_ms": 6831.83,
           "counts": {
             "pass": 6,
             "regression": 5,

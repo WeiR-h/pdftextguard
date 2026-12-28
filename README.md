@@ -221,7 +221,7 @@ python scripts/license_audit.py --metadata dist/pdftextguard-v0.3.1.cjs
 
 构建环境使用 PowerShell 7、Python 3.12 和 Node.js 24.13.0。按 MoonBit 官方指南安装工具链。确保 python、pwsh、node 和 moon 在 PATH 中，运行 `moon version --all` 确认 `moonc` 达到 `1.0.0-rc3`。本版发布验证固定使用 `moon 0.1.20261218` 和 `moonc v1.0.0-rc3+59b6157b9`。[官方安装指南](https://www.moonbitlang.com/download/) · [源码检查、构建和测试](https://github.com/WeiR-h/pdftextguard/actions/workflows/source-verify.yml)
 
-本版使用 rc3 中的实验包 `moonbitlang/core/compress/zlib`，由解码器直接执行字节预算。发布时必须核对同一编译器的核心库 NOTICE。构建脚本按依赖锁校验 Mooncakes 源包。首次构建需要可访问 Mooncakes 的网络，已准备本地包时可加 `-Offline`。已安装的 `moon` 不在 PATH 时，传入 `-Moon <moon 可执行文件路径>`。[依赖锁](scripts/mooncakes-lock.json)
+本版使用 rc3 中的实验包 `moonbitlang/core/compress/zlib`，由解码器直接执行字节预算。发布时必须核对同一编译器的核心库 NOTICE。构建脚本按依赖锁校验 Mooncakes 源包。在新工具链中首次运行 `./scripts/build.ps1 -Test` 需要联网，脚本通过 `moon update` 缓存版本元数据，并校验两份依赖 ZIP。此后可用同一工具链运行 `./scripts/build.ps1 -Test -Offline`。已安装的 `moon` 不在 PATH 时，传入 `-Moon <moon 可执行文件路径>`。[依赖锁](scripts/mooncakes-lock.json)
 
 ```powershell
 moon version --all
@@ -229,7 +229,7 @@ moon version --all
 node .\verification\smoke.cjs
 ```
 
-在普通模块目录运行 `moon check --target js --deny-warn` 和 `moon fmt --check . cmd/pdftextguard` 可复现源码规范检查。离线构建会把按散列核对的依赖源码也加载为工作区成员，因此还会显示 pdflite 自身的诊断。
+在普通模块目录运行 `moon check --target js --deny-warn` 和 `moon fmt --check . cmd/pdftextguard` 可复现源码规范检查。锁定构建只把本项目列为工作区成员。pdflite 与 moonbitlang/x 从 `.work/.mooncakes` 读取，保留原始源码。检查、测试、构建和独立示例均启用 `--deny-warn`。若更换依赖后发现缓存有额外文件，请将 `.work/.mooncakes` 移出后重新运行构建。
 
 构建脚本需要 Python。重新生成样本和验证图像与文本还需 npm 与下列 Python 依赖。可用 [requirements.txt](verification/requirements.txt) 在测试环境安装固定版本。
 

@@ -9,7 +9,6 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-import tomllib
 from urllib.request import urlopen
 from zipfile import ZipFile
 
@@ -36,27 +35,23 @@ CASES = (
 
 def build_example(moon, work, consumer, registry, installed=None):
     tool_home = moon.parent.parent
-    env = dict(os.environ, MOON_HOME=str(tool_home))
+    env = dict(os.environ, MOON_HOME=str(tool_home), MOON_REGISTRY_API="1")
     target = work / "build"
-    command = [moon, "build", "--target", "js", "--release", "--target-dir", target]
+    command = [moon, "build", "--target", "js", "--release", "--deny-warn", "--target-dir", target]
     if os.name == "nt":
         # Limit concurrent compiler processes when building a fresh dependency tree.
         command.extend(["--jobs", "2"])
     if registry:
         env.pop("MOON_WORK", None)
         env["MOON_HOME"] = str(work / "registry-home")
-        env["MOON_REGISTRY_API"] = "1"
         shutil.copytree(tool_home / "lib", work / "registry-home" / "lib")
     else:
-        pinned = ROOT / ".work" / "moon.work"
-        members = tomllib.loads(pinned.read_text(encoding="utf-8"))["members"]
-        paths = [(pinned.parent / path).resolve() for path in members]
-        if installed is not None:
-            paths = [installed if path == ROOT else path for path in paths]
-            assert ROOT not in paths and installed in paths
+        # Mirror the offline build without promoting external libraries to members.
+        shutil.copytree(ROOT / ".work" / ".mooncakes", work / ".mooncakes")
+        paths = [installed if installed is not None else ROOT, consumer]
         workspace = work / "moon.work"
         workspace.write_text(
-            "members = " + json.dumps([path.as_posix() for path in [*paths, consumer]]) + "\n",
+            "members = " + json.dumps([path.as_posix() for path in paths]) + "\n",
             encoding="utf-8",
         )
         env["MOON_WORK"] = str(workspace)
