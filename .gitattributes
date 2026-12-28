@@ -1,5 +1,7 @@
 # Source scripts use LF on every platform. Hash-locked assets keep exact bytes.
 * text=auto eol=lf
+# Classify MoonBit implementation, examples and tests consistently in Linguist.
+*.mbt linguist-language=MoonBit linguist-detectable
 LICENSE -text
 LICENSE-APACHE-2.0 -text
 LICENSE-MOONBIT-CORE-NOTICE -text

@@ -4,7 +4,7 @@
 
 核心库和 CLI 用 MoonBit 编写。[读取 PDF](pdf_input.mbt) → [对齐字形](alignment.mbt) → [比较替代文字](actual_text.mbt) → [汇总结果](compare.mbt) → [命令行](cmd/pdftextguard/main.mbt)。JS 是编译目标，Node.js 运行 CLI。Python 脚本负责构建、生成对照样本和独立验证。直接接入库可参考 [MoonBit 示例](examples/moonbit-consumer/README.md)。
 
-在仓库根目录用 rc3 与 Node.js 运行 `moon test --target js`，首次需联网获取依赖。24 项测试包含[独立公共 API 测试](acceptance_test.mbt)，直接读取随包的 PDFKit、报价单和字体文件，验证真实回归、分页、位置对齐、嵌入字体以及 Liberation Sans 与许可原文的对应关系。此入口无需安装 Python 或 PDFKit。
+在仓库根目录用 rc3 与 Node.js 运行 `moon test --target js`，首次需联网获取依赖。[独立公共 API 测试](acceptance_test.mbt)覆盖真实回归、分页、位置对齐和嵌入字体。主分支另含[字体许可和清单测试](font_audit_test.mbt)，逐一核对 54 份 PDF 的摘要、嵌入字体和无法判定的原因，也检查旧版字体的 GPLv2 与字体例外。此入口无需安装 Python 或 PDFKit。
 
 评审一页纸汇总本版下载、真实导出对照、错误定位和 MoonBit 复跑步骤。[评审一页纸](REVIEW.md) · [GitHub 演示包](https://github.com/WeiR-h/pdftextguard/releases/download/v0.3.1/PDFTextGuard-v0.3.1.zip) · [Mooncakes](https://mooncakes.io/docs/WeiR-h/pdftextguard@0.3.1/)
 
